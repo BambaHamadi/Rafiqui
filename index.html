@@ -5,154 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>رفيقي - لوحة القيادة</title>
   <style>
-    :root {
-      --teal: #00a8b5;
-      --teal-dark: #008894;
-      --gold: #f3c614;
-      --bg: #eef2f5;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --line: #d6dde3;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-    body { background: #cfd8e0; min-height: 100vh; display: flex; justify-content: center; color: var(--text); }
-    .phone { width: 100%; max-width: 430px; min-height: 100vh; background: var(--bg); position: relative; display: flex; flex-direction: column; box-shadow: 0 18px 45px rgba(0,0,0,0.22); }
-
-    /* Header matching reference */
-    .hdr { background: linear-gradient(180deg, var(--teal), var(--teal-dark)); color: #fff; padding: 14px 14px 18px; }
-    .hdr-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .hdr-title { font-size: 20px; font-weight: 700; flex: 1; text-align: center; }
-    .menu-btn { width: 38px; height: 38px; border: 0; background: transparent; color: #fff; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .hdr-user { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .hdr-av { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: #fff; }
-
-    .top-circles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-    .tc-btn { background: transparent; border: 0; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .tc-ring { width: 64px; height: 64px; border-radius: 50%; border: 2.5px solid var(--gold); display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.06); }
-    .tc-lbl { font-size: 13.5px; font-weight: 600; }
-
-    /* Compact Balance Strip */
-    .bal-strip { background: #fff; margin: 10px 10px 0; border-radius: 8px; padding: 10px 12px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .bal-num { font-size: 18px; font-weight: 800; color: var(--teal-dark); direction: ltr; text-align: right; }
-    .bal-sub { font-size: 11px; color: var(--muted); font-family: monospace; direction: ltr; }
-    .bal-btns { display: flex; gap: 6px; }
-    .chip { border: 1px solid var(--line); background: #f8fafc; color: var(--text); border-radius: 6px; padding: 6px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-    .chip-gold { background: var(--gold); border-color: var(--gold); color: #0f172a; }
-
-    /* Pages & 3-col Grid */
-    .content { flex: 1; padding: 10px 10px 78px; }
-    .page { display: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+    body { background: #eef2f5; color: #1e293b; display: flex; justify-content: center; min-height: 100vh; }
+    .app { width: 100%; max-width: 430px; min-height: 100vh; background: #eef2f5; position: relative; padding-bottom: 76px; }
+    .hdr { background: #00a8b5; color: #fff; padding: 14px; }
+    .hdr-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .hdr-title { font-size: 19px; font-weight: 700; }
+    .btn-ico { background: none; border: 0; color: #fff; font-size: 22px; cursor: pointer; }
+    .circles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .c-btn { background: none; border: 0; color: #fff; cursor: pointer; }
+    .c-ring { width: 58px; height: 58px; margin: 0 auto 6px; border-radius: 50%; border: 2px solid #f3c614; display: flex; align-items: center; justify-content: center; font-size: 22px; background: rgba(255,255,255,0.1); }
+    .bal { background: #fff; margin: 10px; padding: 12px; border-radius: 8px; border: 1px solid #d6dde3; display: flex; justify-content: space-between; align-items: center; }
+    .bal-num { font-size: 18px; font-weight: 800; color: #008894; direction: ltr; }
+    .chip { padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; cursor: pointer; }
+    .chip-y { background: #f3c614; border-color: #f3c614; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 10px; }
+    .tile { background: #fff; border: 1px solid #d6dde3; border-radius: 6px; min-height: 112px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-weight: 700; font-size: 12.5px; text-align: center; }
+    .tile span:first-child { font-size: 28px; }
+    .g-circle { width: 42px; height: 42px; border-radius: 50%; background: #00a8b5; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; }
+    .page { display: none; padding: 0 10px; }
     .page.active { display: block; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .tile { background: var(--card); border: 1px solid var(--line); border-radius: 4px; min-height: 126px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: transform 0.1s; }
-    .tile:active { transform: scale(0.97); }
-    .tile-lbl { font-size: 13px; font-weight: 600; color: #334155; text-align: center; line-height: 1.3; }
-    .g-logo { width: 46px; height: 46px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
-
-    .panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
-    .panel h3 { font-size: 15px; color: var(--teal-dark); margin-bottom: 10px; }
-    label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 4px; }
-    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: #fff; }
-    .btn { width: 100%; padding: 11px; border: 0; border-radius: 6px; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 8px; }
-    .btn-teal { background: var(--teal); color: #fff; }
-    .btn-dark { background: #0f172a; color: #fff; }
-    .btn-soft { background: #e2e8f0; color: #0f172a; }
-    .tx { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
-    .tx:last-child { border-bottom: 0; }
-    .mono { font-family: monospace; direction: ltr; }
-
-    /* Bottom Nav matching reference */
-    .bnav { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 0; z-index: 30; }
-    .bnav button { border: 0; background: transparent; color: #475569; font-size: 11.5px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-    .bnav button.active { color: var(--teal-dark); }
-
-    /* Auth Overlay */
-    .auth { position: fixed; inset: 0; background: linear-gradient(180deg, var(--teal), #0a3d4c); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
-    .auth-card { width: 100%; max-width: 390px; background: #fff; border-radius: 14px; padding: 18px 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); margin: auto; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #eef2f5; padding: 4px; border-radius: 8px; margin: 10px 0; }
-    .tabs button { border: 0; background: transparent; padding: 8px; border-radius: 6px; font-weight: 800; cursor: pointer; }
-    .tabs button.active { background: var(--teal-dark); color: #fff; }
-    .otp-box { display: none; background: #f0fdfa; border: 1px dashed var(--teal); padding: 8px; border-radius: 6px; text-align: center; font-size: 12px; font-weight: 700; margin-top: 6px; }
-    .kyc-prev { display: none; width: 100%; max-height: 120px; object-fit: cover; border-radius: 6px; margin-top: 6px; }
-
-    /* Drawer & Modal */
-    .ov { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 60; }
-    .ov.show { display: block; }
-    .drawer { position: fixed; top: 0; right: -275px; width: 270px; height: 100%; background: #fff; z-index: 70; transition: right 0.22s; }
-    .drawer.open { right: 0; }
-    .drawer-h { background: var(--teal-dark); color: #fff; padding: 20px 14px; text-align: center; }
-    .drawer a, .drawer .dact { display: block; padding: 13px 16px; border-bottom: 1px solid #f1f5f9; color: var(--text); text-decoration: none; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-    .mbg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 90; align-items: flex-end; justify-content: center; }
-    .mbg.show { display: flex; }
-    .modal { width: 100%; max-width: 430px; background: #fff; border-top-left-radius: 16px; border-top-right-radius: 16px; padding: 16px 16px 24px; }
-    .toast { display: none; position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 12.5px; z-index: 100; }
-    .toast.show { display: block; }
-  </style>
-</head>
-<body>
-  <div class="toast" id="toast"></div>
-  <input type="file" id="avInput" accept="image/*" hidden />
-
-  <!-- Auth -->
-  <div class="auth" id="authBox">
-    <div class="auth-card">
-      <h2 style="text-align:center;color:var(--teal-dark);">تطبيق رفيقي</h2>
-      <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:2px;">دخول سريع وتجربة KYC محلية</p>
-      <div class="tabs">
-        <button type="button" class="active" id="tabLogin">دخول</button>
-        <button type="button" id="tabReg">حساب جديد</button>
-      </div>
-
-      <div id="viewLogin">
-        <label>رقم الهاتف</label>
-        <input id="lPhone" value="48436080" />
-        <button type="button" class="btn btn-teal" id="btnQuickLogin">دخول فوري</button>
-        <button type="button" class="btn btn-soft" id="btnDemoLogin">دخول مباشر بحساب بمب سيد حيبل</button>
-      </div>
-
-      <div id="viewReg" style="display:none;">
-        <label>الاسم الكامل</label>
-        <input id="rName" placeholder="مثال: محمد ولد أحمد" />
-        <label>رقم الهاتف</label>
-        <input id="rPhone" placeholder="مثال: 46123456" />
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
-          <button type="button" class="btn btn-soft" id="chSMS">SMS</button>
-          <button type="button" class="btn btn-soft" id="chWA">واتساب</button>
-        </div>
-        <button type="button" class="btn btn-dark" id="btnOtp">توليد رمز التحقق (تجريبي)</button>
-        <div class="otp-box" id="otpBox"></div>
-        <div id="otpWrap" style="display:none;">
-          <label>رمز التحقق</label>
-          <input id="rOtp" maxlength="6" placeholder="123456" />
-        </div>
-        <label>نوع الوثيقة</label>
-        <select id="rDocType">
-          <option>بطاقة التعريف الوطنية</option>
-          <option>جواز السفر</option>
-        </select>
-        <label>الرقم الوطني / الجواز</label>
-        <input id="rDocNum" placeholder="رقم الوثيقة" />
-        <label>صورة الشخص مع البطاقة أو الجواز</label>
-        <input type="file" id="rKyc" accept="image/*" />
-        <img id="kycPrev" class="kyc-prev" alt="معاينة" />
-        <button type="button" class="btn btn-teal" id="btnRegister">إنشاء حساب تجريبي</button>
-      </div>
-      <a href="tel:48436080" style="display:block;text-align:center;margin-top:12px;color:var(--teal-dark);font-weight:800;font-size:12.5px;text-decoration:none;">📞 الدعم: 48436080</a>
-    </div>
-  </div>
-
-  <!-- Drawer -->
-  <div class="ov" id="ov"></div>
-  <div class="drawer" id="drawer">
-    <div class="drawer-h">
-      <div id="dName" style="font-weight:800;font-size:15px;">-</div>
-      <div id="dPhone" class="mono" style="font-size:12px;opacity:.9;margin-top:3px;">-</div>
-    </div>
-    <div class="dact" id="dPhoto">📷 تغيير الصورة الشخصية</div>
-    <a href="tel:48436080">📞 الاتصال بالدعم: 48436080</a>
-    <a href="https://wa.me/22248436080" target="_blank">💬 واتساب الدعم الفني</a>
-    <div class="dact" id="dLogout" style="color:#dc2626;">🚪 تسجيل الخروج</div>
-  </div>
-
-  
+    .box { background: #fff; border: 1px solid #d6dde3; border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin: 6px 0 10px; font-size: 14px; }
+    .btn { width: 100%; padding: 11px;
