@@ -20,6 +20,7 @@
       --muted: #64748b;
       --danger: #ef4444;
       --success: #10b981;
+      --warning: #f59e0b;
       --radius: 16px;
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
     }
@@ -27,11 +28,29 @@
     body { background: #e2e8f0; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
     .app { width: 100%; max-width: 440px; background: var(--bg); min-height: 100vh; position: relative; overflow-x: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.12); display: flex; flex-direction: column; }
 
+    /* Auth Screen */
+    #authScreen { position: fixed; inset: 0; background: linear-gradient(160deg, var(--primary-dark), var(--primary)); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px; overflow-y: auto; }
+    #authScreen.hidden { display: none; }
+    .auth-card { width: 100%; max-width: 390px; background: #fff; border-radius: 24px; padding: 22px 18px; box-shadow: 0 16px 40px rgba(0,0,0,0.18); margin: auto; }
+    .auth-logo { width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 8px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; border-radius: 12px; padding: 4px; margin: 14px 0; }
+    .auth-tab { border: none; background: none; padding: 10px; border-radius: 10px; font-weight: bold; font-size: 14px; color: var(--muted); cursor: pointer; }
+    .auth-tab.active { background: #fff; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .channel-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .channel-btn { border: 1.5px solid #cbd5e1; background: #fff; color: var(--text); padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .channel-btn.active { border-color: var(--primary-dark); background: #ecfeff; color: var(--primary-dark); }
+    .otp-box { background: #f8fafc; border: 1px dashed var(--primary); border-radius: 14px; padding: 12px; margin-top: 10px; }
+    .otp-preview { font-size: 12px; color: var(--primary-dark); font-weight: 700; margin-bottom: 8px; text-align: center; }
+    .kyc-preview { width: 100%; max-height: 150px; object-fit: cover; border-radius: 12px; margin-top: 8px; border: 1px solid #cbd5e1; display: none; }
+    .notice-box { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 12px; padding: 10px 12px; font-size: 11.5px; line-height: 1.55; margin-top: 12px; }
+    .auth-hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; line-height: 1.5; }
+
     /* Header */
     .header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; padding: 18px 16px 22px; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
     .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .menu-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; cursor: pointer; }
-    .header-title { font-size: 20px; font-weight: bold; }
+    .header-title { font-size: 20px; font-weight: bold; text-align: center; }
+    .header-sub { font-size: 11px; opacity: 0.9; font-weight: normal; }
     .avatar-wrap { position: relative; width: 46px; height: 46px; cursor: pointer; }
     .avatar { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; background: #fff; display: block; }
     .cam-badge { position: absolute; bottom: -2px; left: -2px; background: var(--accent); color: #000; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff; }
@@ -64,6 +83,7 @@
     /* Account & Lists */
     .panel { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
     .panel h3 { font-size: 16px; margin-bottom: 10px; color: var(--primary-dark); }
+    .badge-kyc { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; margin-bottom: 8px; }
     .acc-num { background: #f1f5f9; padding: 10px 12px; border-radius: 10px; font-family: monospace; font-size: 14px; text-align: center; direction: ltr; letter-spacing: 1px; margin: 8px 0; }
     .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
     .tx-item:last-child { border-bottom: none; }
@@ -76,9 +96,10 @@
     /* Forms */
     label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; color: var(--text); }
     input, select { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14px; outline: none; background: #fff; }
-    input:focus { border-color: var(--primary); }
-    .btn-primary { width: 100%; padding: 13px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 14px; }
+    input:focus, select:focus { border-color: var(--primary); }
+    .btn-primary { width: 100%; padding: 13px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 12px; }
     .btn-primary:active { background: var(--primary-dark); }
+    .btn-secondary { width: 100%; padding: 11px; border: 1.5px solid var(--primary); border-radius: 12px; background: #ecfeff; color: var(--primary-dark); font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 8px; }
     .btn-wa { background: #25d366; color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 12px; font-weight: bold; margin-top: 10px; }
     .btn-call { background: var(--primary-dark); color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 12px; font-weight: bold; margin-top: 10px; }
 
@@ -110,7 +131,7 @@
     .modal { background: #fff; width: 100%; max-width: 440px; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 20px 18px 28px; max-height: 85vh; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
-    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; z-index: 2000; display: none; }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; z-index: 10000; display: none; text-align: center; }
     .toast.show { display: block; }
   </style>
 </head>
@@ -119,25 +140,97 @@
 <input type="file" id="photoInput" accept="image/*" hidden />
 <div class="toast" id="toast"></div>
 
+<!-- Auth Screen (Login / Register + KYC Demo) -->
+<div id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">🏦</div>
+    <h2 style="text-align:center;color:var(--primary-dark);">تطبيق رفيقي</h2>
+    <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:2px;">تسجيل الدخول وفتح حساب بنكي (تجريبي)</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">حساب جديد (KYC)</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm">
+      <label>رقم الهاتف</label>
+      <input type="tel" id="loginPhone" placeholder="مثال: 48436080" />
+      <label>كلمة المرور</label>
+      <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" />
+      <button class="btn-primary" onclick="doLogin()">دخول إلى حسابي</button>
+      <div class="auth-hint">حساب جاهز للتجربة: الهاتف <b>48436080</b> | كلمة المرور <b>1234</b></div>
+    </div>
+
+    <!-- Register + KYC Form -->
+    <div id="registerForm" style="display:none;">
+      <label>الاسم الكامل</label>
+      <input type="text" id="regName" placeholder="مثال: محمد ولد أحمد" />
+
+      <label>رقم الهاتف</label>
+      <input type="tel" id="regPhone" placeholder="8 أرقام (مثال: 46123456)" />
+
+      <label>طريقة إرسال رمز التحقق (OTP)</label>
+      <div class="channel-row">
+        <button type="button" class="channel-btn active" id="chSms" onclick="selectChannel('SMS')">📩 SMS</button>
+        <button type="button" class="channel-btn" id="chWa" onclick="selectChannel('WhatsApp')">💬 واتساب</button>
+      </div>
+      <button type="button" class="btn-secondary" onclick="sendDemoOtp()">إرسال رمز التحقق (تجريبي)</button>
+
+      <div class="otp-box" id="otpBox" style="display:none;">
+        <div class="otp-preview" id="otpPreview"></div>
+        <label style="margin-top:0;">أدخل رمز التحقق المكوّن من 6 أرقام</label>
+        <input type="tel" id="regOtp" maxlength="6" placeholder="123456" />
+      </div>
+
+      <label>نوع الوثيقة الوطنية</label>
+      <select id="regDocType">
+        <option value="بطاقة التعريف الوطنية">بطاقة التعريف الوطنية</option>
+        <option value="جواز السفر">جواز السفر</option>
+      </select>
+
+      <label>الرقم الوطني / رقم الوثيقة</label>
+      <input type="text" id="regDocNum" placeholder="أدخل رقم البطاقة أو الجواز" />
+
+      <label>صورة الشخص وهو يحمل البطاقة أو الجواز</label>
+      <input type="file" id="regSelfieDoc" accept="image/*" onchange="previewKycImage(event)" />
+      <img id="kycPreview" class="kyc-preview" alt="معاينة صورة الوثيقة" />
+
+      <label>إنشاء كلمة مرور</label>
+      <input type="password" id="regPass" placeholder="4 أحرف أو أرقام على الأقل" />
+
+      <button class="btn-primary" onclick="doRegister()">تقديم الطلب وفتح الحساب التجريبي</button>
+
+      <div class="notice-box">
+        تنبيه: هذا النموذج يحفظ البيانات والصور محلياً على الجهاز فقط لأغراض العرض والتجربة، ولا يرسل رسائل SMS/واتساب فعلية ولا ينشئ حساباً بنكياً حقيقياً. للاستفسار: <b>48436080</b>.
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Side Drawer -->
 <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
 <div class="drawer" id="drawer">
   <div class="drawer-head">
     <img id="drawerAvatar" class="drawer-avatar" onclick="triggerPhoto()" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23008b9e'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14z'/%3E%3C/svg%3E" alt="avatar" />
-    <div style="font-size:17px;font-weight:bold;">بمب سيد حيبل</div>
-    <div style="font-size:12px;opacity:.9;margin-top:4px;">اضغط على الصورة لتغييرها</div>
+    <div id="drawerName" style="font-size:17px;font-weight:bold;">-</div>
+    <div id="drawerPhone" style="font-size:12px;opacity:.9;margin-top:4px;direction:ltr;">-</div>
   </div>
   <div class="drawer-item" onclick="toggleDrawer(false);triggerPhoto()">📷 تغيير الصورة الشخصية</div>
+  <div class="drawer-item" onclick="toggleDrawer(false);openModal('card')">💳 البطاقة البنكية</div>
   <a class="drawer-item" href="tel:48436080">📞 الاستفسار والدعم: 48436080</a>
   <a class="drawer-item" href="https://wa.me/22248436080" target="_blank">💬 واتساب الدعم الفني</a>
-  <div class="drawer-item" onclick="toggleDrawer(false);openModal('card')">💳 البطاقة البنكية</div>
+  <div class="drawer-item" style="color:var(--danger);" onclick="toggleDrawer(false);doLogout()">🚪 تسجيل الخروج</div>
 </div>
 
 <div class="app">
   <div class="header">
     <div class="header-top">
       <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
-      <div class="header-title">رفيقي</div>
+      <div class="header-title">
+        رفيقي
+        <div class="header-sub" id="headerUser">مرحباً</div>
+      </div>
       <div class="avatar-wrap" onclick="triggerPhoto()">
         <img id="headerAvatar" class="avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23008b9e'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14z'/%3E%3C/svg%3E" alt="avatar" />
         <div class="cam-badge">📷</div>
@@ -152,8 +245,8 @@
 
   <div class="balance-card">
     <div>
-      <div class="bal-label">الرصيد المتاح</div>
-      <div class="bal-amount" id="balanceDisplay">MRU 95.50</div>
+      <div class="bal-label">الرصيد المتاح (تجريبي)</div>
+      <div class="bal-amount" id="balanceDisplay">MRU 0.00</div>
     </div>
     <div class="bal-actions">
       <button class="btn-sm btn-eye" onclick="toggleBalance()">👁</button>
@@ -181,8 +274,10 @@
     <div class="screen" id="screen-account">
       <div class="panel">
         <h3>تفاصيل الحساب</h3>
-        <div style="font-size:13px;color:var(--muted);">صاحب الحساب: <b style="color:var(--text);">بمب سيد حيبل</b></div>
-        <div class="acc-num">00018001002100372460303</div>
+        <span class="badge-kyc" id="kycStatusBadge">حالة التحقق: قيد المراجعة (تجريبي)</span>
+        <div style="font-size:13px;color:var(--muted);">صاحب الحساب: <b id="accOwner" style="color:var(--text);">-</b></div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">الوثيقة: <b id="accDocInfo" style="color:var(--text);">-</b></div>
+        <div class="acc-num" id="accNumber">-</div>
         <button class="btn-primary" onclick="copyAcc()">نسخ رقم الحساب</button>
       </div>
       <div class="panel">
@@ -194,8 +289,8 @@
     <!-- Transfer Screen -->
     <div class="screen" id="screen-transfer">
       <div class="panel">
-        <h3>تحويل الأموال</h3>
-        <label>رقم حساب أو هاتف المستلم</label>
+        <h3>تحويل الأموال (تجريبي)</h3>
+        <label>رقم هاتف المستلم (أو رقم الحساب)</label>
         <input type="text" id="trTo" placeholder="مثال: 48436080" />
         <label>المبلغ (MRU)</label>
         <input type="number" id="trAmt" placeholder="أدخل المبلغ" />
@@ -238,29 +333,149 @@
 </div>
 
 <script>
-  let state = JSON.parse(localStorage.getItem('rafiqui_state') || 'null') || {
-    balance: 95.5,
-    hideBal: false,
-    cardFrozen: false,
-    photo: null,
-    txs: [
-      { title: 'رصيد افتتاحي', date: '2026-12-20', amt: 95.5, type: 'in' }
-    ]
+  const defaultAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23008b9e'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14z'/%3E%3C/svg%3E";
+
+  let db = JSON.parse(localStorage.getItem('rafiqui_db_kyc') || 'null') || {
+    users: {
+      '48436080': {
+        name: 'بمب سيد حيبل',
+        phone: '48436080',
+        pass: '1234',
+        docType: 'بطاقة التعريف الوطنية',
+        docNum: 'مؤكد',
+        kycStatus: 'مؤكد (تجريبي)',
+        accNum: '00018001002100372460303',
+        balance: 95.5,
+        hideBal: false,
+        cardFrozen: false,
+        photo: null,
+        kycPhoto: null,
+        txs: [{ title: 'رصيد افتتاحي', date: '2026-12-20', amt: 95.5, type: 'in' }]
+      }
+    },
+    currentPhone: null
   };
 
-  function saveState() { localStorage.setItem('rafiqui_state', JSON.stringify(state)); }
+  let selectedChannel = 'SMS';
+  let pendingOtp = null;
+  let pendingKycPhoto = null;
+
+  function saveDB() { localStorage.setItem('rafiqui_db_kyc', JSON.stringify(db)); }
+  function currentUser() { return db.currentPhone ? db.users[db.currentPhone] : null; }
   function toast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2500);
+    setTimeout(() => t.classList.remove('show'), 2800);
   }
+  function genAccNum() {
+    let s = '00018001';
+    for (let i = 0; i < 15; i++) s += Math.floor(Math.random() * 10);
+    return s;
+  }
+
+  /* Auth & KYC Logic */
+  function switchAuthTab(tab) {
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+  }
+  function selectChannel(ch) {
+    selectedChannel = ch;
+    document.getElementById('chSms').classList.toggle('active', ch === 'SMS');
+    document.getElementById('chWa').classList.toggle('active', ch === 'WhatsApp');
+  }
+  function sendDemoOtp() {
+    const phone = document.getElementById('regPhone').value.trim();
+    if (phone.length < 8) return toast('أدخل رقم الهاتف أولاً');
+    pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
+    document.getElementById('otpBox').style.display = 'block';
+    document.getElementById('otpPreview').textContent = `رمز التحقق التجريبي عبر ${selectedChannel}: ${pendingOtp}`;
+    toast(`تم توليد رمز عبر ${selectedChannel} (تجريبي)`);
+  }
+  function previewKycImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      pendingKycPhoto = ev.target.result;
+      const img = document.getElementById('kycPreview');
+      img.src = pendingKycPhoto;
+      img.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+  function doRegister() {
+    const name = document.getElementById('regName').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const otp = document.getElementById('regOtp').value.trim();
+    const docType = document.getElementById('regDocType').value;
+    const docNum = document.getElementById('regDocNum').value.trim();
+    const pass = document.getElementById('regPass').value.trim();
+
+    if (name.length < 3) return toast('أدخل الاسم الكامل');
+    if (phone.length < 8) return toast('أدخل رقم هاتف صحيح');
+    if (!pendingOtp || otp !== pendingOtp) return toast('أدخل رمز التحقق التجريبي الصحيح أولاً');
+    if (docNum.length < 4) return toast('أدخل رقم بطاقة التعريف أو جواز السفر');
+    if (!pendingKycPhoto) return toast('ارفق صورة الشخص حاملاً البطاقة أو الجواز');
+    if (pass.length < 4) return toast('كلمة المرور يجب أن تكون 4 خانات على الأقل');
+    if (db.users[phone]) return toast('هذا الرقم مسجل مسبقاً، سجّل الدخول');
+
+    db.users[phone] = {
+      name, phone, pass, docType, docNum,
+      kycStatus: 'قيد المراجعة (تجريبي)',
+      accNum: genAccNum(),
+      balance: 500,
+      hideBal: false,
+      cardFrozen: false,
+      photo: pendingKycPhoto,
+      kycPhoto: pendingKycPhoto,
+      txs: [{ title: 'رصيد ترحيبي - حساب تجريبي', date: new Date().toLocaleDateString('en-CA'), amt: 500, type: 'in' }]
+    };
+    db.currentPhone = phone;
+    pendingOtp = null;
+    pendingKycPhoto = null;
+    saveDB();
+    toast('تم تسجيل الطلب وفتح الحساب التجريبي');
+    render();
+  }
+  function doLogin() {
+    const phone = document.getElementById('loginPhone').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    const u = db.users[phone];
+    if (!u || u.pass !== pass) return toast('رقم الهاتف أو كلمة المرور غير صحيحة');
+    db.currentPhone = phone;
+    saveDB();
+    toast('مرحباً بك، ' + u.name);
+    render();
+  }
+  function doLogout() {
+    db.currentPhone = null;
+    saveDB();
+    render();
+    toast('تم تسجيل الخروج');
+  }
+
   function render() {
-    document.getElementById('balanceDisplay').textContent = state.hideBal ? '••••••' : `MRU ${state.balance.toFixed(2)}`;
-    if (state.photo) {
-      ['headerAvatar','drawerAvatar'].forEach(id => document.getElementById(id).src = state.photo);
-    }
+    const u = currentUser();
+    const auth = document.getElementById('authScreen');
+    if (!u) { auth.classList.remove('hidden'); return; }
+    auth.classList.add('hidden');
+
+    document.getElementById('headerUser').textContent = u.name;
+    document.getElementById('drawerName').textContent = u.name;
+    document.getElementById('drawerPhone').textContent = u.phone;
+    document.getElementById('accOwner').textContent = u.name;
+    document.getElementById('accDocInfo').textContent = `${u.docType} - ${u.docNum}`;
+    document.getElementById('kycStatusBadge').textContent = `حالة التحقق: ${u.kycStatus}`;
+    document.getElementById('accNumber').textContent = u.accNum;
+    document.getElementById('balanceDisplay').textContent = u.hideBal ? '••••••' : `MRU ${u.balance.toFixed(2)}`;
+    const pic = u.photo || defaultAvatar;
+    document.getElementById('headerAvatar').src = pic;
+    document.getElementById('drawerAvatar').src = pic;
+
     const list = document.getElementById('txList');
-    list.innerHTML = state.txs.length ? state.txs.map(tx => `
+    list.innerHTML = u.txs.length ? u.txs.map(tx => `
       <div class="tx-item">
         <div><div class="tx-title">${tx.title}</div><div class="tx-date">${tx.date}</div></div>
         <div class="tx-amt ${tx.type==='in'?'tx-in':'tx-out'}">${tx.type==='in'?'+':'-'}${tx.amt.toFixed(2)} MRU</div>
@@ -278,14 +493,15 @@
     document.getElementById('drawer').classList.toggle('open', open);
     document.getElementById('drawerOverlay').classList.toggle('open', open);
   }
-  function toggleBalance() { state.hideBal = !state.hideBal; saveState(); render(); }
+  function toggleBalance() { const u = currentUser(); u.hideBal = !u.hideBal; saveDB(); render(); }
   function demoDeposit() {
-    state.balance += 1000;
-    state.txs.unshift({ title: 'إيداع تجريبي', date: new Date().toLocaleDateString('en-CA'), amt: 1000, type: 'in' });
-    saveState(); render(); toast('تم إيداع 1,000 MRU بنجاح');
+    const u = currentUser();
+    u.balance += 1000;
+    u.txs.unshift({ title: 'إيداع تجريبي', date: new Date().toLocaleDateString('en-CA'), amt: 1000, type: 'in' });
+    saveDB(); render(); toast('تم إيداع 1,000 MRU (تجريبي)');
   }
   function copyAcc() {
-    navigator.clipboard.writeText('00018001002100372460303');
+    navigator.clipboard.writeText(currentUser().accNum);
     toast('تم نسخ رقم الحساب');
   }
 
@@ -295,26 +511,39 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = ev => {
-      state.photo = ev.target.result;
-      saveState(); render(); toast('تم حفظ صورتك الشخصية');
+      currentUser().photo = ev.target.result;
+      saveDB(); render(); toast('تم حفظ صورتك الشخصية');
     };
     reader.readAsDataURL(file);
   });
 
   function doTransfer() {
+    const u = currentUser();
     const to = document.getElementById('trTo').value.trim();
     const amt = parseFloat(document.getElementById('trAmt').value);
     const note = document.getElementById('trNote').value.trim();
     if (!to || !amt || amt <= 0) return toast('أدخل بيانات المستلم والمبلغ');
-    if (amt > state.balance) return toast('الرصيد غير كافٍ');
-    state.balance -= amt;
-    state.txs.unshift({ title: `تحويل إلى ${to}${note?' ('+note+')':''}`, date: new Date().toLocaleDateString('en-CA'), amt, type: 'out' });
-    saveState(); render();
+    if (to === u.phone || to === u.accNum) return toast('لا يمكنك التحويل لنفس حسابك');
+    if (amt > u.balance) return toast('الرصيد غير كافٍ');
+
+    const date = new Date().toLocaleDateString('en-CA');
+    u.balance -= amt;
+    u.txs.unshift({ title: `تحويل إلى ${to}${note?' ('+note+')':''}`, date, amt, type: 'out' });
+
+    const target = Object.values(db.users).find(x => x.phone === to || x.accNum === to);
+    if (target) {
+      target.balance += amt;
+      target.txs.unshift({ title: `استلام من ${u.name} (${u.phone})`, date, amt, type: 'in' });
+    }
+
+    saveDB(); render();
     document.getElementById('trTo').value = ''; document.getElementById('trAmt').value = ''; document.getElementById('trNote').value = '';
-    toast('تم إرسال المبلغ بنجاح'); showScreen('account');
+    toast(target ? `تم التحويل التجريبي إلى ${target.name}` : 'تم تسجيل التحويل التجريبي');
+    showScreen('account');
   }
 
   function openModal(type) {
+    const u = currentUser();
     const title = document.getElementById('modalTitle');
     const body = document.getElementById('modalBody');
     if (type === 'topup') {
@@ -335,12 +564,12 @@
       <button class="btn-primary" onclick="closeModal();toast('تم إرسال طلب دفتر الشيكات')">إرسال الطلب</button>`;
     } else if (type === 'card') {
       title.textContent = 'البطاقة البنكية الافتراضية';
-      body.innerHTML = `<div class="vcard ${state.cardFrozen?'frozen':''}">
+      body.innerHTML = `<div class="vcard ${u.cardFrozen?'frozen':''}">
         <div style="font-weight:bold;">رفيقي • GIMTEL</div>
-        <div class="vcard-num">5248 •••• •••• 6080</div>
-        <div class="vcard-row"><span>بمب سيد حيبل</span><span>12/29</span></div>
+        <div class="vcard-num">5248 •••• •••• ${u.phone.slice(-4)}</div>
+        <div class="vcard-row"><span>${u.name}</span><span>12/29</span></div>
       </div>
-      <button class="btn-primary" onclick="state.cardFrozen=!state.cardFrozen;saveState();openModal('card');toast(state.cardFrozen?'تم تجميد البطاقة':'تم تفعيل البطاقة')">${state.cardFrozen?'تفعيل البطاقة':'تجميد البطاقة'}</button>`;
+      <button class="btn-primary" onclick="currentUser().cardFrozen=!currentUser().cardFrozen;saveDB();openModal('card');toast(currentUser().cardFrozen?'تم تجميد البطاقة':'تم تفعيل البطاقة')">${u.cardFrozen?'تفعيل البطاقة':'تجميد البطاقة'}</button>`;
     } else if (type === 'atm') {
       const otp = Math.floor(100000 + Math.random() * 900000);
       title.textContent = 'سحب النقود بدون بطاقة';
@@ -351,7 +580,7 @@
       title.textContent = 'رمز QR الخاص بحسابي';
       body.innerHTML = `<div style="text-align:center;padding:16px;">
         <div style="font-size:100px;line-height:1;">📲</div>
-        <div class="acc-num">00018001002100372460303</div>
+        <div class="acc-num">${u.accNum}</div>
       </div>`;
     } else if (type === 'gimtel') {
       title.textContent = 'خدمات جيمتل (GIMTEL)';
@@ -361,13 +590,14 @@
   }
   function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
   function payModal(label) {
+    const u = currentUser();
     const op = document.getElementById('mOp').value;
     const amt = parseFloat(document.getElementById('mAmt').value);
     if (!amt || amt <= 0) return toast('أدخل مبلغاً صحيحاً');
-    if (amt > state.balance) return toast('الرصيد غير كافٍ');
-    state.balance -= amt;
-    state.txs.unshift({ title: `${label} - ${op}`, date: new Date().toLocaleDateString('en-CA'), amt, type: 'out' });
-    saveState(); render(); closeModal(); toast('تمت العملية بنجاح');
+    if (amt > u.balance) return toast('الرصيد غير كافٍ');
+    u.balance -= amt;
+    u.txs.unshift({ title: `${label} - ${op}`, date: new Date().toLocaleDateString('en-CA'), amt, type: 'out' });
+    saveDB(); render(); closeModal(); toast('تمت العملية بنجاح');
   }
 
   render();
