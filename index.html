@@ -15,8 +15,8 @@
     .auth-title { text-align: center; font-size: 22px; font-weight: 900; color: #0b2545; }
     .auth-sub { text-align: center; font-size: 12px; color: #64748b; margin: 4px 0 14px; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 12px; }
-    .tab { border: 0; padding: 9px; border-radius: 9px; font-weight: 700; cursor: pointer; background: transparent; color: #334155; }
-    .tab.active { background: #0b2545; color: #fff; }
+    .tab-btn { border: 0; padding: 9px; border-radius: 9px; font-weight: 700; cursor: pointer; background: transparent; color: #334155; }
+    .tab-btn.active { background: #0b2545; color: #fff; }
 
     label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 4px; }
     input, select { width: 100%; padding: 10px 11px; border: 1.5px solid #cbd5e1; border-radius: 11px; font-size: 14px; background: #fff; }
@@ -88,8 +88,8 @@
       <div class="auth-title">رفيقي</div>
       <div class="auth-sub">تطبيق بنكي رقمي • دخول سريع وتجربة KYC</div>
       <div class="tabs">
-        <button type="button" class="tab active" id="tIn" onclick="tab('in')">دخول</button>
-        <button type="button" class="tab" id="tUp" onclick="tab('up')">حساب جديد</button>
+        <button type="button" class="tab-btn active" id="tIn" onclick="switchAuthTab('in')">دخول</button>
+        <button type="button" class="tab-btn" id="tUp" onclick="switchAuthTab('up')">حساب جديد</button>
       </div>
 
       <div id="pIn">
@@ -137,16 +137,16 @@
   </div>
 
   <!-- Drawer -->
-  <div class="ov" id="ov" onclick="drawer(false)"></div>
+  <div class="ov" id="ov" onclick="setDrawer(false)"></div>
   <div class="drawer" id="drawer">
     <div class="drawer-h">
       <div id="dName" style="font-weight:900;font-size:15px;">-</div>
       <div id="dPhone" class="mono" style="font-size:12px;opacity:.85;margin-top:4px;">-</div>
     </div>
-    <div class="act" onclick="drawer(false);document.getElementById('avFile').click()">📷 تغيير الصورة الشخصية</div>
+    <div class="act" onclick="setDrawer(false);document.getElementById('avFile').click()">📷 تغيير الصورة الشخصية</div>
     <a href="tel:48436080">📞 الاتصال بالدعم: 48436080</a>
     <a href="https://wa.me/22248436080" target="_blank">💬 واتساب الدعم</a>
-    <div class="act" style="color:#dc2626;" onclick="drawer(false);logout()">🚪 تسجيل الخروج</div>
+    <div class="act" style="color:#dc2626;" onclick="setDrawer(false);logout()">🚪 تسجيل الخروج</div>
   </div>
 
   <!-- App -->
@@ -161,7 +161,7 @@
       </div>
       <div class="top-btns">
         <button type="button" class="ibtn" onclick="openM('qr')">📲</button>
-        <button type="button" class="ibtn" onclick="drawer(true)">☰</button>
+        <button type="button" class="ibtn" onclick="setDrawer(true)">☰</button>
       </div>
     </div>
 
@@ -181,4 +181,240 @@
       <div class="page active" id="pg-home">
         <div class="grid4">
           <button type="button" class="q" onclick="go('tr')">💸<br>تحويل</button>
-          <button type="button" class="q" onclick="openM('
+          <button type="button" class="q" onclick="openM('topup')">📱<br>شحن</button>
+          <button type="button" class="q" onclick="openM('bill')">🧾<br>فواتير</button>
+          <button type="button" class="q" onclick="openM('otp')">🏧<br>OTP</button>
+        </div>
+        <div class="card"><h3>آخر العمليات</h3><div id="txHome"></div></div>
+      </div>
+
+      <div class="page" id="pg-acc">
+        <div class="card">
+          <h3>بيانات الحساب</h3>
+          <div id="accInfo" style="font-size:13px;line-height:1.8;"></div>
+        </div>
+        <div class="card"><h3>كل العمليات</h3><div id="txAll"></div></div>
+      </div>
+
+      <div class="page" id="pg-tr">
+        <div class="card">
+          <h3>تحويل (تجريبي)</h3>
+          <label>رقم هاتف المستلم أو الحساب</label>
+          <input id="trTo" placeholder="مثال: 48436080" />
+          <label>المبلغ (MRU)</label>
+          <input id="trAmt" type="number" placeholder="100" />
+          <button type="button" class="btn btn-g" onclick="sendTr()">إرسال</button>
+        </div>
+      </div>
+
+      <div class="page" id="pg-help">
+        <div class="card">
+          <h3>الدعم والاستفسار</h3>
+          <p class="mono" style="font-size:18px;font-weight:900;text-align:center;margin:8px 0;">48436080</p>
+          <a class="btn btn-n" style="display:block;text-align:center;text-decoration:none;" href="tel:48436080">اتصال مباشر</a>
+          <a class="btn btn-g" style="display:block;text-align:center;text-decoration:none;" href="https://wa.me/22248436080" target="_blank">واتساب</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button type="button" class="active" id="b-home" onclick="go('home')">🏠<br>الرئيسية</button>
+      <button type="button" id="b-acc" onclick="go('acc')">📄<br>حسابي</button>
+      <button type="button" id="b-tr" onclick="go('tr')">💸<br>تحويل</button>
+      <button type="button" id="b-help" onclick="go('help')">❓<br>المساعدة</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-bg" id="mBg" onclick="if(event.target===this)closeM()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b id="mTitle"></b>
+        <button type="button" onclick="closeM()" style="border:0;background:#e2e8f0;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button>
+      </div>
+      <div id="mBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = 'rafiqui_stable_v2';
+      let db;
+      try { db = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { db = null; }
+      if (!db || !db.users) {
+        db = {
+          cur: null,
+          users: {
+            '48436080': {
+              name: 'بمب سيد حيبل', phone: '48436080', pass: '1234',
+              docType: 'بطاقة التعريف الوطنية', docNum: 'مؤكد',
+              acc: '00018001002100372460303', bal: 95.5, hide: false, photo: null,
+              txs: [{ t: 'رصيد افتتاحي', a: 95.5, d: 'in' }]
+            }
+          }
+        };
+      }
+      let ch = 'SMS', otp = '', kyc = null;
+
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+      function me() { return db.cur && db.users[db.cur] ? db.users[db.cur] : null; }
+      function msg(s) {
+        const el = document.getElementById('msg');
+        el.textContent = s; el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      window.switchAuthTab = function (t) {
+        document.getElementById('tIn').classList.toggle('active', t === 'in');
+        document.getElementById('tUp').classList.toggle('active', t === 'up');
+        document.getElementById('pIn').style.display = t === 'in' ? 'block' : 'none';
+        document.getElementById('pUp').style.display = t === 'up' ? 'block' : 'none';
+      };
+      window.setCh = function (c) { ch = c; msg('القناة: ' + c); };
+      window.makeOtp = function () {
+        const p = document.getElementById('rPhone').value.trim();
+        if (p.length < 6) return msg('أدخل رقم الهاتف');
+        otp = String(Math.floor(100000 + Math.random() * 900000));
+        const box = document.getElementById('otpBox');
+        box.style.display = 'block'; box.textContent = 'رمز (' + ch + '): ' + otp;
+        document.getElementById('otpWrap').style.display = 'block';
+      };
+      window.prevKyc = function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = function (ev) {
+          kyc = ev.target.result;
+          const img = document.getElementById('kycPrev');
+          img.src = kyc; img.style.display = 'block';
+        };
+        r.readAsDataURL(f);
+      };
+      window.loginId = function (p) {
+        if (!db.users[p]) return msg('غير موجود');
+        db.cur = p; save(); render();
+      };
+      window.loginQuick = function () {
+        const p = document.getElementById('lPhone').value.trim();
+        const pw = document.getElementById('lPass').value.trim();
+        if (!p) return msg('أدخل الرقم');
+        if (db.users[p] && pw && db.users[p].pass !== pw) return msg('كلمة مرور خطأ');
+        if (!db.users[p]) {
+          db.users[p] = {
+            name: 'مستخدم ' + p, phone: p, pass: pw || '1234',
+            docType: 'بطاقة التعريف الوطنية', docNum: 'تجريبي',
+            acc: '00018001' + String(Date.now()).slice(-15),
+            bal: 500, hide: false, photo: null,
+            txs: [{ t: 'رصيد ترحيبي', a: 500, d: 'in' }]
+          };
+        }
+        db.cur = p; save(); render();
+      };
+      window.registerAcct = function () {
+        const name = document.getElementById('rName').value.trim();
+        const phone = document.getElementById('rPhone').value.trim();
+        const docNum = document.getElementById('rDocNum').value.trim();
+        const rOtpVal = document.getElementById('rOtp').value.trim();
+        if (name.length < 2 || phone.length < 6) return msg('أدخل الاسم والهاتف');
+        if (!otp || rOtpVal !== otp) return msg('أدخل رمز التحقق الصحيح');
+        if (!docNum || !kyc) return msg('أدخل رقم الوثيقة وارفق الصورة');
+        db.users[phone] = {
+          name: name, phone: phone,
+          pass: document.getElementById('rPass').value.trim() || '1234',
+          docType: document.getElementById('rDocType').value, docNum: docNum,
+          acc: '00018001' + String(Date.now()).slice(-15),
+          bal: 500, hide: false, photo: kyc,
+          txs: [{ t: 'رصيد ترحيبي', a: 500, d: 'in' }]
+        };
+        db.cur = phone; otp = ''; kyc = null; save(); render(); msg('تم إنشاء الحساب');
+      };
+      window.logout = function () { db.cur = null; save(); render(); };
+      window.setDrawer = function (o) {
+        document.getElementById('ov').classList.toggle('show', o);
+        document.getElementById('drawer').classList.toggle('open', o);
+      };
+      window.go = function (p) {
+        document.querySelectorAll('.page').forEach(function (x) { x.classList.remove('active'); });
+        document.getElementById('pg-' + p).classList.add('active');
+        document.querySelectorAll('.nav button').forEach(function (b) { b.classList.remove('active'); });
+        document.getElementById('b-' + p).classList.add('active');
+      };
+      window.toggleHide = function () { const u = me(); if (!u) return; u.hide = !u.hide; save(); render(); };
+      window.deposit = function () {
+        const u = me(); if (!u) return;
+        u.bal += 1000; u.txs.unshift({ t: 'إيداع تجريبي', a: 1000, d: 'in' });
+        save(); render(); msg('+1,000 MRU');
+      };
+      window.copyAcc = function () {
+        const u = me(); if (!u) return;
+        if (navigator.clipboard) navigator.clipboard.writeText(u.acc).catch(function () {});
+        msg('تم النسخ');
+      };
+      document.getElementById('avFile').addEventListener('change', function (e) {
+        const f = e.target.files && e.target.files[0]; const u = me(); if (!f || !u) return;
+        const r = new FileReader();
+        r.onload = function (ev) { u.photo = ev.target.result; save(); render(); msg('تم تحديث الصورة'); };
+        r.readAsDataURL(f);
+      });
+      window.sendTr = function () {
+        const u = me(); if (!u) return;
+        const to = document.getElementById('trTo').value.trim();
+        const amt = Number(document.getElementById('trAmt').value);
+        if (!to || !amt || amt <= 0 || amt > u.bal) return msg('تحقق من المستلم والمبلغ');
+        u.bal -= amt; u.txs.unshift({ t: 'تحويل إلى ' + to, a: amt, d: 'out' });
+        if (db.users[to] && to !== u.phone) {
+          db.users[to].bal += amt;
+          db.users[to].txs.unshift({ t: 'استلام من ' + u.name, a: amt, d: 'in' });
+        }
+        document.getElementById('trTo').value = ''; document.getElementById('trAmt').value = '';
+        save(); render(); msg('تم التحويل'); window.go('acc');
+      };
+      window.openM = function (type) {
+        const u = me(); if (!u) return;
+        const mTitle = document.getElementById('mTitle');
+        const mBody = document.getElementById('mBody');
+        if (type === 'qr') {
+          mTitle.textContent = 'رمز QR';
+          mBody.innerHTML = '<div style="text-align:center;font-size:70px;">📲</div><div class="mono" style="text-align:center;">' + u.acc + '</div>';
+        } else if (type === 'otp') {
+          mTitle.textContent = 'سحب OTP';
+          mBody.innerHTML = '<div class="mono" style="text-align:center;font-size:24px;font-weight:900;">' + Math.floor(100000 + Math.random() * 900000) + '</div>';
+        } else {
+          mTitle.textContent = type === 'topup' ? 'تعبئة رصيد' : 'تسديد فواتير';
+          mBody.innerHTML = '<label>المبلغ</label><input id="mA" type="number" placeholder="100" /><button type="button" class="btn btn-g" onclick="payM()">تأكيد</button>';
+        }
+        document.getElementById('mBg').classList.add('show');
+      };
+      window.closeM = function () { document.getElementById('mBg').classList.remove('show'); };
+      window.payM = function () {
+        const u = me();
+        const a = Number(document.getElementById('mA').value);
+        const label = document.getElementById('mTitle').textContent;
+        if (!a || a <= 0 || a > u.bal) return msg('مبلغ غير صالح');
+        u.bal -= a; u.txs.unshift({ t: label, a: a, d: 'out' });
+        save(); render(); window.closeM(); msg('تمت العملية');
+      };
+
+      function txHtml(arr) {
+        return arr.length ? arr.map(function (x) {
+          return '<div class="tx"><span>' + x.t + '</span><span class="' + x.d + '">' + (x.d === 'in' ? '+' : '-') + Number(x.a).toFixed(2) + '</span></div>';
+        }).join('') : 'لا توجد عمليات';
+      }
+      function render() {
+        const u = me();
+        document.getElementById('auth').style.display = u ? 'none' : 'flex';
+        if (!u) return;
+        document.getElementById('hName').textContent = u.name;
+        document.getElementById('dName').textContent = u.name;
+        document.getElementById('dPhone').textContent = u.phone;
+        document.getElementById('hAcc').textContent = u.acc.slice(0, 8) + '...' + u.acc.slice(-4);
+        document.getElementById('hBal').textContent = u.hide ? '••••••' : 'MRU ' + Number(u.bal).toFixed(2);
+        if (u.photo) document.getElementById('avImg').src = u.photo;
+        document.getElementById('accInfo').innerHTML = 'الاسم: <b>' + u.name + '</b><br>الهاتف: <span class="mono">' + u.phone + '</span><br>الوثيقة: ' + u.docType + ' (' + u.docNum + ')<br>الحساب: <span class="mono">' + u.acc + '</span>';
+        document.getElementById('txHome').innerHTML = txHtml(u.txs.slice(0, 3));
+        document.getElementById('txAll').innerHTML = txHtml(u.txs);
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
