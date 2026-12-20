@@ -2,211 +2,117 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رفيقي - دخول سريع</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#081b33" />
+  <title>رفيقي - التطبيق البنكي</title>
   <style>
-    body { margin:0; font-family: Tahoma, Arial, sans-serif; background:#0b1f3a; color:#0f172a; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:16px; }
-    .box { width:100%; max-width:400px; background:#fff; border-radius:22px; padding:20px; box-shadow:0 18px 40px rgba(0,0,0,0.28); }
-    h2 { margin:0 0 6px; text-align:center; color:#0b1f3a; }
-    .sub { text-align:center; font-size:12.5px; color:#64748b; margin-bottom:14px; }
-    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#f1f5f9; padding:4px; border-radius:12px; margin-bottom:14px; }
-    .tab { border:0; background:transparent; padding:9px; border-radius:9px; font-weight:bold; cursor:pointer; color:#475569; }
-    .tab.active { background:#0b1f3a; color:#fff; }
-    label { display:block; font-size:12.5px; font-weight:bold; margin:8px 0 4px; }
-    input { width:100%; padding:11px; border:1.5px solid #cbd5e1; border-radius:11px; box-sizing:border-box; font-size:14px; }
-    .btn { width:100%; padding:12px; border:0; border-radius:12px; font-weight:bold; cursor:pointer; font-size:14px; margin-top:10px; }
-    .btn-green { background:#00b894; color:#fff; }
-    .btn-navy { background:#0b1f3a; color:#fff; }
-    .btn-soft { background:#eef6ff; color:#0b1f3a; border:1px solid #bfdbfe; }
-    .app { display:none; }
-    .head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid #e2e8f0; }
-    .user-wrap { display:flex; align-items:center; gap:10px; cursor:pointer; }
-    .avatar { width:48px; height:48px; border-radius:50%; object-fit:cover; background:#e2e8f0; border:2px solid #00b894; }
-    .bal-card { background:linear-gradient(135deg,#0b1f3a,#0d5c63); color:#fff; border-radius:16px; padding:14px; margin:12px 0; }
-    .bal-num { font-size:24px; font-weight:800; direction:ltr; text-align:right; margin-top:4px; }
-    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .acc { font-family:monospace; font-size:12px; color:#475569; direction:ltr; text-align:right; margin-top:6px; }
-    .tx { font-size:12.5px; padding:7px 0; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; }
-    .support { display:block; text-align:center; margin-top:12px; color:#0b1f3a; font-weight:bold; text-decoration:none; font-size:13px; }
-    .note { font-size:11.5px; color:#64748b; text-align:center; margin-top:10px; }
-  </style>
-</head>
-<body>
-  <input type="file" id="photoFile" accept="image/*" hidden />
-
-  <div class="box" id="authBox">
-    <h2>رفيقي</h2>
-    <div class="sub">دخول سريع وتجريبي للحسابات</div>
-
-    <div class="tabs">
-      <button type="button" class="tab active" id="tLogin" onclick="setTab('login')">دخول</button>
-      <button type="button" class="tab" id="tReg" onclick="setTab('reg')">حساب جديد</button>
-    </div>
-
-    <div id="loginView">
-      <label>رقم الهاتف (بدون تعقيد)</label>
-      <input id="lPhone" placeholder="مثال: 48436080" value="48436080" />
-      <label>كلمة المرور (اختيارية)</label>
-      <input id="lPass" type="password" placeholder="اتركها فارغة للدخول السريع" />
-      <button type="button" class="btn btn-green" onclick="quickLogin()">دخول فوري</button>
-      <button type="button" class="btn btn-soft" onclick="loginAsDefault()">دخول مباشر بحساب بمب سيد حيبل</button>
-    </div>
-
-    <div id="regView" style="display:none;">
-      <label>الاسم الكامل</label>
-      <input id="rName" placeholder="مثال: محمد ولد أحمد" />
-      <label>رقم الهاتف</label>
-      <input id="rPhone" placeholder="مثال: 46123456" />
-      <label>كلمة مرور (اختيارية)</label>
-      <input id="rPass" type="password" placeholder="اختياري" />
-      <button type="button" class="btn btn-navy" onclick="createAccount()">إنشاء حساب والدخول</button>
-    </div>
-
-    <a class="support" href="tel:48436080">📞 الاستفسار والدعم: 48436080</a>
-    <div class="note">البيانات تُحفظ محلياً على هذا الجهاز فقط للتجربة.</div>
-  </div>
-
-  <div class="box app" id="appBox">
-    <div class="head">
-      <div class="user-wrap" onclick="document.getElementById('photoFile').click()">
-        <img id="avatarImg" class="avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230b1f3a'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14z'/%3E%3C/svg%3E" alt="صورة" />
-        <div>
-          <div id="uName" style="font-weight:800;">-</div>
-          <div id="uPhone" style="font-size:12px;color:#64748b;direction:ltr;text-align:right;">-</div>
-        </div>
-      </div>
-      <button type="button" class="btn btn-soft" style="width:auto;margin:0;padding:8px 10px;font-size:12px;" onclick="logout()">خروج</button>
-    </div>
-
-    <div class="bal-card">
-      <div style="font-size:12px;opacity:.85;">الرصيد التجريبي</div>
-      <div class="bal-num" id="uBal">MRU 0.00</div>
-      <div class="acc" id="uAcc">-</div>
-    </div>
-
-    <div class="row2">
-      <button type="button" class="btn btn-green" style="margin:0;" onclick="deposit()">+1,000 إيداع</button>
-      <a class="btn btn-soft" style="margin:0;text-decoration:none;display:flex;align-items:center;justify-content:center;" href="https://wa.me/22248436080" target="_blank">واتساب الدعم</a>
-    </div>
-
-    <label>تحويل إلى رقم هاتف / حساب</label>
-    <input id="tTo" placeholder="مثال: 48436080" />
-    <label>المبلغ (MRU)</label>
-    <input id="tAmt" type="number" placeholder="أدخل المبلغ" />
-    <button type="button" class="btn btn-navy" onclick="transfer()">إرسال</button>
-
-    <div style="margin-top:12px;font-weight:bold;font-size:13px;">آخر العمليات</div>
-    <div id="txList"></div>
-  </div>
-
-  <script>
-    const KEY = 'rafiqui_easy_v1';
-    let db = JSON.parse(localStorage.getItem(KEY) || 'null') || {
-      current: null,
-      users: {
-        '48436080': {
-          name: 'بمب سيد حيبل',
-          phone: '48436080',
-          pass: '1234',
-          acc: '00018001002100372460303',
-          bal: 95.5,
-          photo: null,
-          txs: [{ title: 'رصيد افتتاحي', amt: '+95.50' }]
-        }
-      }
-    };
-
-    function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
-    function setTab(t) {
-      document.getElementById('tLogin').classList.toggle('active', t === 'login');
-      document.getElementById('tReg').classList.toggle('active', t === 'reg');
-      document.getElementById('loginView').style.display = t === 'login' ? 'block' : 'none';
-      document.getElementById('regView').style.display = t === 'reg' ? 'block' : 'none';
+    :root {
+      --navy: #081b33;
+      --navy-2: #0f355e;
+      --teal: #00b894;
+      --gold: #f59e0b;
+      --bg: #eef3f8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --radius: 20px;
+      --shadow: 0 10px 26px rgba(8, 27, 51, 0.08);
     }
-    function loginAsDefault() {
-      db.current = '48436080';
-      save(); render();
-    }
-    function quickLogin() {
-      const phone = (document.getElementById('lPhone').value || '').trim();
-      const pass = (document.getElementById('lPass').value || '').trim();
-      if (!phone) return alert('أدخل رقم الهاتف');
-      if (!db.users[phone]) {
-        db.users[phone] = {
-          name: 'مستخدم ' + phone,
-          phone,
-          pass: pass || '1234',
-          acc: '00018001' + String(Date.now()).slice(-15),
-          bal: 500,
-          photo: null,
-          txs: [{ title: 'رصيد ترحيبي', amt: '+500.00' }]
-        };
-      }
-      db.current = phone;
-      save(); render();
-    }
-    function createAccount() {
-      const name = (document.getElementById('rName').value || '').trim();
-      const phone = (document.getElementById('rPhone').value || '').trim();
-      const pass = (document.getElementById('rPass').value || '').trim();
-      if (!name || !phone) return alert('أدخل الاسم ورقم الهاتف');
-      db.users[phone] = {
-        name, phone, pass: pass || '1234',
-        acc: '00018001' + String(Date.now()).slice(-15),
-        bal: 500, photo: null,
-        txs: [{ title: 'رصيد ترحيبي', amt: '+500.00' }]
-      };
-      db.current = phone;
-      save(); render();
-    }
-    function logout() { db.current = null; save(); render(); }
-    function deposit() {
-      const u = db.users[db.current];
-      u.bal += 1000;
-      u.txs.unshift({ title: 'إيداع تجريبي', amt: '+1000.00' });
-      save(); render();
-    }
-    function transfer() {
-      const u = db.users[db.current];
-      const to = (document.getElementById('tTo').value || '').trim();
-      const amt = Number(document.getElementById('tAmt').value);
-      if (!to || !amt || amt <= 0) return alert('أدخل المستلم والمبلغ');
-      if (amt > u.bal) return alert('الرصيد غير كافٍ');
-      u.bal -= amt;
-      u.txs.unshift({ title: 'تحويل إلى ' + to, amt: '-' + amt.toFixed(2) });
-      if (db.users[to] && to !== u.phone) {
-        db.users[to].bal += amt;
-        db.users[to].txs.unshift({ title: 'استلام من ' + u.name, amt: '+' + amt.toFixed(2) });
-      }
-      document.getElementById('tTo').value = '';
-      document.getElementById('tAmt').value = '';
-      save(); render();
-      alert('تم التحويل التجريبي');
-    }
-    document.getElementById('photoFile').addEventListener('change', e => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        db.users[db.current].photo = ev.target.result;
-        save(); render();
-      };
-      r.readAsDataURL(f);
-    });
-    function render() {
-      const u = db.current && db.users[db.current];
-      document.getElementById('authBox').style.display = u ? 'none' : 'block';
-      document.getElementById('appBox').style.display = u ? 'block' : 'none';
-      if (!u) return;
-      document.getElementById('uName').textContent = u.name;
-      document.getElementById('uPhone').textContent = u.phone;
-      document.getElementById('uBal').textContent = 'MRU ' + u.bal.toFixed(2);
-      document.getElementById('uAcc').textContent = u.acc;
-      if (u.photo) document.getElementById('avatarImg').src = u.photo;
-      document.getElementById('txList').innerHTML = u.txs.slice(0, 5)
-        .map(x => `<div class="tx"><span>${x.title}</span><b>${x.amt}</b></div>`).join('');
-    }
-    render();
-  </script>
-</body>
-</html>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #d6e0ea; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .shell { width: 100%; max-width: 440px; min-height: 100vh; background: var(--bg); position: relative; overflow-x: hidden; box-shadow: 0 0 40px rgba(8,27,51,0.18); display: flex; flex-direction: column; }
+
+    /* Auth Screen */
+    .auth { position: fixed; inset: 0; background: radial-gradient(circle at top right, #14467a, var(--navy) 62%); z-index: 900; display: flex; align-items: center; justify-content: center; padding: 18px; overflow-y: auto; }
+    .auth-card { width: 100%; max-width: 396px; background: rgba(255,255,255,0.98); border-radius: 26px; padding: 22px 18px; box-shadow: 0 24px 50px rgba(0,0,0,0.32); margin: auto; }
+    .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+    .brand-badge { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, var(--teal), var(--navy-2)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .brand h1 { font-size: 22px; color: var(--navy); font-weight: 900; }
+    .auth-sub { text-align: center; font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #eef2f6; padding: 4px; border-radius: 14px; margin-bottom: 14px; }
+    .tab { border: 0; background: transparent; padding: 10px; border-radius: 11px; font-weight: 800; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+    .tab.active { background: var(--navy); color: #fff; }
+    label { display: block; font-size: 12.5px; font-weight: 700; margin: 9px 0 4px; color: var(--text); }
+    input, select { width: 100%; padding: 11.5px 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14px; background: #fff; outline: none; }
+    input:focus, select:focus { border-color: var(--teal); }
+    .btn { width: 100%; padding: 12.5px; border: 0; border-radius: 13px; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 10px; }
+    .btn-teal { background: linear-gradient(135deg, #00b894, #059669); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-soft { background: #eef6ff; color: var(--navy); border: 1px solid #bfdbfe; }
+    .ch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+    .ch-btn { border: 1.5px solid #cbd5e1; background: #fff; padding: 9px; border-radius: 11px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .ch-btn.active { border-color: var(--navy); background: #eef6ff; color: var(--navy); }
+    .otp-note { display: none; margin-top: 8px; padding: 10px; border-radius: 12px; background: #f0fdfa; border: 1px dashed var(--teal); font-size: 12.5px; font-weight: 700; color: var(--navy); text-align: center; }
+    .kyc-img { display: none; width: 100%; max-height: 140px; object-fit: cover; border-radius: 12px; margin-top: 8px; border: 1px solid #cbd5e1; }
+    .auth-foot { text-align: center; margin-top: 12px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .auth-foot a { color: var(--navy); font-weight: 800; text-decoration: none; }
+
+    /* Top Header */
+    .top { background: linear-gradient(160deg, var(--navy), var(--navy-2)); color: #fff; padding: 16px 16px 70px; border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .profile-click { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .av-wrap { position: relative; width: 48px; height: 48px; }
+    .av { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--teal); background: #fff; }
+    .av-dot { position: absolute; bottom: -2px; left: -2px; width: 19px; height: 19px; border-radius: 50%; background: var(--gold); color: #0f172a; font-size: 10px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--navy); }
+    .top-actions { display: flex; gap: 8px; }
+    .icon-btn { width: 40px; height: 40px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.12); color: #fff; font-size: 18px; cursor: pointer; }
+
+    /* Hero Card */
+    .hero { margin: -52px 16px 14px; background: linear-gradient(135deg, #0b2545 0%, #0e6ba8 55%, #00b894 140%); color: #fff; border-radius: 24px; padding: 19px; box-shadow: 0 18px 32px rgba(8,27,51,0.22); }
+    .hero-top { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.92; }
+    .pill { background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 99px; font-weight: 700; }
+    .bal-row { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 12px; gap: 8px; }
+    .bal { font-size: 27px; font-weight: 900; direction: ltr; text-align: right; }
+    .bal-actions { display: flex; gap: 6px; }
+    .mini-btn { border: 0; border-radius: 99px; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .mini-light { background: rgba(255,255,255,0.2); color: #fff; }
+    .mini-gold { background: var(--gold); color: #0f172a; }
+    .hero-bot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 10px; }
+    .mono { font-family: monospace; direction: ltr; }
+
+    /* Main Content */
+    .main { flex: 1; padding: 0 16px 90px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 14px; }
+    .q-card { background: var(--card); border: 0; border-radius: 18px; padding: 12px 6px; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .q-ico { width: 40px; height: 40px; border-radius: 13px; background: #eef6ff; color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 19px; }
+    .q-txt { font-size: 11.5px; font-weight: 800; color: var(--text); }
+
+    .card { background: var(--card); border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow); margin-bottom: 13px; }
+    .card h3 { font-size: 15px; color: var(--navy); margin-bottom: 10px; }
+    .services-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 13px; }
+    .s-tile { background: var(--card); border: 1px solid #e2e8f0; border-radius: 17px; padding: 13px; display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: var(--shadow); }
+    .s-tile span:first-child { width: 38px; height: 38px; border-radius: 12px; background: #f0fdfa; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+    .s-tile b { font-size: 13px; }
+
+    .tx { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+    .tx:last-child { border-bottom: 0; }
+    .tx-in { color: var(--success); font-weight: 800; direction: ltr; }
+    .tx-out { color: var(--danger); font-weight: 800; direction: ltr; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 99px; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+    .acc-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; text-align: center; font-family: monospace; direction: ltr; margin: 8px 0; }
+
+    /* Drawer */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 700; display: none; }
+    .overlay.open { display: block; }
+    .drawer { position: fixed; top: 0; right: -285px; width: 280px; height: 100%; background: #fff; z-index: 750; transition: right 0.25s; display: flex; flex-direction: column; }
+    .drawer.open { right: 0; }
+    .drawer-top { background: var(--navy); color: #fff; padding: 24px 16px; text-align: center; }
+    .drawer-top img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid var(--teal); background: #fff; margin-bottom: 8px; }
+    .d-item { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14px; font-weight: 700; color: var(--text); text-decoration: none; display: block; cursor: pointer; }
+
+    /* Bottom Nav */
+    .nav { position: fixed; bottom: 0; width: 100%; max-width: 440px; background: #fff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); padding: 7px 0 9px; z-index: 500; }
+    .nav button { border: 0; background: none; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    .nav button.active { color: var(--navy); }
+    .nav .i { font-size: 19px; }
+
+    /* Modal & Toast */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 800; display: none; align-items: flex-end; justify-content: center; }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 440px; background: #fff; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 18px 16px 26px; }
+    .modal-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-x { width: 32px; height: 32px; border-radius: 50%; border: 
