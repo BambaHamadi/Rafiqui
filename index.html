@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#00b4cc" />
+  <meta name="theme-color" content="#0b1f3a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="رفيقي" />
@@ -11,127 +11,132 @@
   <title>رفيقي - التطبيق البنكي</title>
   <style>
     :root {
-      --primary: #00b4cc;
-      --primary-dark: #008b9e;
-      --accent: #f7c600;
-      --bg: #f4f7f9;
+      --navy: #0b1f3a;
+      --navy-2: #12355b;
+      --teal: #00b894;
+      --gold: #eab308;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
       --danger: #ef4444;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --radius: 16px;
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      --success: #16a34a;
+      --radius: 20px;
+      --shadow: 0 10px 25px rgba(11, 31, 58, 0.07);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #e2e8f0; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
-    .app { width: 100%; max-width: 440px; background: var(--bg); min-height: 100vh; position: relative; overflow-x: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.12); display: flex; flex-direction: column; }
+    body { background: #dbe4ee; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .app { width: 100%; max-width: 440px; background: var(--bg); min-height: 100vh; position: relative; overflow-x: hidden; box-shadow: 0 0 36px rgba(11,31,58,0.16); display: flex; flex-direction: column; }
 
     /* Auth Screen */
-    #authScreen { position: fixed; inset: 0; background: linear-gradient(160deg, var(--primary-dark), var(--primary)); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px; overflow-y: auto; }
+    #authScreen { position: fixed; inset: 0; background: linear-gradient(160deg, var(--navy), var(--navy-2)); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px; overflow-y: auto; }
     #authScreen.hidden { display: none; }
-    .auth-card { width: 100%; max-width: 390px; background: #fff; border-radius: 24px; padding: 22px 18px; box-shadow: 0 16px 40px rgba(0,0,0,0.18); margin: auto; }
-    .auth-logo { width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 8px; }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; border-radius: 12px; padding: 4px; margin: 14px 0; }
-    .auth-tab { border: none; background: none; padding: 10px; border-radius: 10px; font-weight: bold; font-size: 14px; color: var(--muted); cursor: pointer; }
-    .auth-tab.active { background: #fff; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .auth-card { width: 100%; max-width: 392px; background: #fff; border-radius: 26px; padding: 22px 18px; box-shadow: 0 20px 45px rgba(0,0,0,0.25); margin: auto; }
+    .auth-logo { width: 60px; height: 60px; border-radius: 18px; background: linear-gradient(135deg, var(--navy), var(--teal)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 8px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; border-radius: 14px; padding: 4px; margin: 14px 0; }
+    .auth-tab { border: none; background: none; padding: 10px; border-radius: 11px; font-weight: 700; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+    .auth-tab.active { background: var(--navy); color: #fff; }
     .channel-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
     .channel-btn { border: 1.5px solid #cbd5e1; background: #fff; color: var(--text); padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .channel-btn.active { border-color: var(--primary-dark); background: #ecfeff; color: var(--primary-dark); }
-    .otp-box { background: #f8fafc; border: 1px dashed var(--primary); border-radius: 14px; padding: 12px; margin-top: 10px; }
-    .otp-preview { font-size: 12px; color: var(--primary-dark); font-weight: 700; margin-bottom: 8px; text-align: center; }
+    .channel-btn.active { border-color: var(--navy); background: #eef6ff; color: var(--navy); }
+    .otp-box { background: #f8fafc; border: 1.5px dashed var(--teal); border-radius: 14px; padding: 12px; margin-top: 10px; }
+    .otp-preview { font-size: 12px; color: var(--navy); font-weight: 700; margin-bottom: 8px; text-align: center; }
     .kyc-preview { width: 100%; max-height: 150px; object-fit: cover; border-radius: 12px; margin-top: 8px; border: 1px solid #cbd5e1; display: none; }
     .notice-box { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 12px; padding: 10px 12px; font-size: 11.5px; line-height: 1.55; margin-top: 12px; }
     .auth-hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; line-height: 1.5; }
 
-    /* Header */
-    .header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; padding: 18px 16px 22px; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
-    .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .menu-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; cursor: pointer; }
-    .header-title { font-size: 20px; font-weight: bold; text-align: center; }
-    .header-sub { font-size: 11px; opacity: 0.9; font-weight: normal; }
-    .avatar-wrap { position: relative; width: 46px; height: 46px; cursor: pointer; }
-    .avatar { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; background: #fff; display: block; }
-    .cam-badge { position: absolute; bottom: -2px; left: -2px; background: var(--accent); color: #000; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff; }
+    /* Top Bar */
+    .topbar { background: var(--navy); color: #fff; padding: 16px 16px 68px; border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; }
+    .user-meta { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .avatar-wrap { position: relative; width: 46px; height: 46px; }
+    .avatar { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--teal); object-fit: cover; background: #fff; display: block; }
+    .cam-badge { position: absolute; bottom: -2px; left: -2px; background: var(--gold); color: #0f172a; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff; }
+    .hello { font-size: 11px; opacity: 0.78; }
+    .username { font-size: 15px; font-weight: 800; }
+    .top-actions { display: flex; gap: 8px; }
+    .icon-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.15); color: #fff; width: 40px; height: 40px; border-radius: 13px; font-size: 18px; cursor: pointer; }
 
-    .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
-    .qa-item { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 10px 6px; color: #fff; cursor: pointer; }
-    .qa-circle { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--accent); margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(0,0,0,0.1); }
-    .qa-item span { font-size: 13px; font-weight: 600; }
+    /* Hero Bank Card */
+    .hero-card { margin: -52px 16px 14px; background: linear-gradient(135deg, #0f294a 0%, #0d5c63 55%, #00b894 135%); color: #fff; border-radius: 24px; padding: 20px; box-shadow: 0 16px 32px rgba(11,31,58,0.22); position: relative; overflow: hidden; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: 0.92; }
+    .chip { background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 99px; font-weight: 700; }
+    .bal-row { display: flex; justify-content: space-between; align-items: flex-end; margin: 16px 0 14px; }
+    .bal-val { font-size: 28px; font-weight: 900; direction: ltr; letter-spacing: 0.5px; }
+    .bal-btns { display: flex; gap: 6px; }
+    .pill-btn { border: none; border-radius: 99px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .pill-light { background: rgba(255,255,255,0.18); color: #fff; }
+    .pill-gold { background: var(--gold); color: #0f172a; }
+    .hero-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: 0.92; border-top: 1px solid rgba(255,255,255,0.16); padding-top: 10px; }
+    .mono { font-family: monospace; direction: ltr; letter-spacing: 0.6px; }
 
-    /* Balance Banner */
-    .balance-card { background: var(--card); margin: -14px 16px 14px; border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; }
-    .bal-label { font-size: 12px; color: var(--muted); }
-    .bal-amount { font-size: 22px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; direction: ltr; text-align: right; }
-    .bal-actions { display: flex; gap: 8px; }
-    .btn-sm { border: none; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .btn-eye { background: #e2e8f0; color: var(--text); }
-    .btn-dep { background: var(--success); color: #fff; }
-
-    /* Content & Screens */
-    .content { flex: 1; padding: 0 16px 90px; }
+    /* Content */
+    .content { flex: 1; padding: 0 16px 92px; }
     .screen { display: none; }
     .screen.active { display: block; }
 
-    .grid-services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .svc-card { background: var(--card); border-radius: var(--radius); padding: 18px 8px; text-align: center; box-shadow: var(--shadow); cursor: pointer; border: 1px solid #edf2f7; transition: transform 0.15s; }
-    .svc-card:active { transform: scale(0.96); }
-    .svc-icon { font-size: 30px; margin-bottom: 8px; display: block; }
-    .svc-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; }
+    .section-title { font-size: 14px; font-weight: 800; color: var(--navy); margin: 4px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .quick-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .q-btn { background: var(--card); border: none; border-radius: 18px; padding: 12px 6px; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .q-ico { width: 42px; height: 42px; border-radius: 14px; background: #eef6ff; color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .q-lbl { font-size: 11.5px; font-weight: 700; color: var(--text); }
 
-    /* Account & Lists */
+    .services-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 16px; }
+    .srv-tile { background: var(--card); border-radius: 18px; padding: 14px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; cursor: pointer; border: 1px solid #e2e8f0; }
+    .srv-tile:active { transform: scale(0.98); }
+    .srv-badge { width: 42px; height: 42px; border-radius: 13px; background: #f0fdfa; color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .srv-name { font-size: 13px; font-weight: 700; color: var(--text); }
+
+    /* Panels & Lists */
     .panel { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
-    .panel h3 { font-size: 16px; margin-bottom: 10px; color: var(--primary-dark); }
+    .panel h3 { font-size: 15px; margin-bottom: 10px; color: var(--navy); }
     .badge-kyc { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; margin-bottom: 8px; }
-    .acc-num { background: #f1f5f9; padding: 10px 12px; border-radius: 10px; font-family: monospace; font-size: 14px; text-align: center; direction: ltr; letter-spacing: 1px; margin: 8px 0; }
-    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .acc-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 11px; border-radius: 12px; font-family: monospace; font-size: 13.5px; text-align: center; direction: ltr; margin: 8px 0; }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #f1f5f9; }
     .tx-item:last-child { border-bottom: none; }
-    .tx-title { font-size: 14px; font-weight: 600; }
+    .tx-title { font-size: 13.5px; font-weight: 700; }
     .tx-date { font-size: 11px; color: var(--muted); }
-    .tx-amt { font-weight: bold; font-size: 14px; direction: ltr; }
+    .tx-amt { font-weight: 800; font-size: 13.5px; direction: ltr; }
     .tx-in { color: var(--success); }
     .tx-out { color: var(--danger); }
 
     /* Forms */
-    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; color: var(--text); }
+    label { display: block; font-size: 12.5px; font-weight: 700; margin: 10px 0 4px; color: var(--text); }
     input, select { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14px; outline: none; background: #fff; }
-    input:focus, select:focus { border-color: var(--primary); }
-    .btn-primary { width: 100%; padding: 13px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 12px; }
-    .btn-primary:active { background: var(--primary-dark); }
-    .btn-secondary { width: 100%; padding: 11px; border: 1.5px solid var(--primary); border-radius: 12px; background: #ecfeff; color: var(--primary-dark); font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 8px; }
-    .btn-wa { background: #25d366; color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 12px; font-weight: bold; margin-top: 10px; }
-    .btn-call { background: var(--primary-dark); color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 12px; font-weight: bold; margin-top: 10px; }
+    input:focus, select:focus { border-color: var(--navy); }
+    .btn-primary { width: 100%; padding: 13px; border: none; border-radius: 14px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 12px; }
+    .btn-secondary { width: 100%; padding: 11px; border: 1.5px solid var(--navy); border-radius: 14px; background: #eef6ff; color: var(--navy); font-size: 13.5px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn-wa { background: #25d366; color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 14px; font-weight: 800; margin-top: 10px; }
+    .btn-call { background: var(--navy); color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 14px; font-weight: 800; margin-top: 10px; }
 
     /* Virtual Card */
-    .vcard { background: linear-gradient(135deg, #0f172a, #008b9e); color: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 10px 24px rgba(0,139,158,0.25); position: relative; }
-    .vcard.frozen { filter: grayscale(1); opacity: 0.75; }
+    .vcard { background: linear-gradient(135deg, var(--navy), var(--teal)); color: #fff; border-radius: 20px; padding: 20px; }
+    .vcard.frozen { filter: grayscale(1); opacity: 0.72; }
     .vcard-num { font-family: monospace; font-size: 18px; letter-spacing: 2px; direction: ltr; margin: 20px 0 14px; }
-    .vcard-row { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9; }
+    .vcard-row { display: flex; justify-content: space-between; font-size: 12px; }
 
-    /* Side Drawer */
-    .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 900; display: none; }
+    /* Drawer */
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 900; display: none; }
     .drawer-overlay.open { display: block; }
-    .drawer { position: fixed; top: 0; right: -290px; width: 280px; height: 100%; background: #fff; z-index: 950; transition: right 0.25s ease; display: flex; flex-direction: column; box-shadow: -4px 0 20px rgba(0,0,0,0.15); }
+    .drawer { position: fixed; top: 0; right: -290px; width: 280px; height: 100%; background: #fff; z-index: 950; transition: right 0.25s ease; display: flex; flex-direction: column; }
     .drawer.open { right: 0; }
-    .drawer-head { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; padding: 26px 18px; text-align: center; }
-    .drawer-avatar { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; background: #fff; margin: 0 auto 10px; display: block; cursor: pointer; }
-    .drawer-item { padding: 14px 18px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none; }
-    .drawer-item:active { background: #f8fafc; }
+    .drawer-head { background: var(--navy); color: #fff; padding: 26px 18px; text-align: center; }
+    .drawer-avatar { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--teal); object-fit: cover; background: #fff; margin: 0 auto 10px; display: block; cursor: pointer; }
+    .drawer-item { padding: 14px 18px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 14px; font-weight: 700; color: var(--text); text-decoration: none; }
 
     /* Bottom Nav */
     .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 440px; background: #fff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0 10px; z-index: 500; }
-    .nav-btn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
     .nav-btn span.ico { font-size: 20px; }
-    .nav-btn.active { color: var(--primary-dark); }
+    .nav-btn.active { color: var(--navy); }
 
-    /* Modal */
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: flex-end; justify-content: center; }
+    /* Modal & Toast */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 1000; display: none; align-items: flex-end; justify-content: center; }
     .modal-bg.open { display: flex; }
     .modal { background: #fff; width: 100%; max-width: 440px; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 20px 18px 28px; max-height: 85vh; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
-    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; z-index: 10000; display: none; text-align: center; }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; z-index: 10000; display: none; text-align: center; }
     .toast.show { display: block; }
   </style>
 </head>
@@ -144,15 +149,14 @@
 <div id="authScreen">
   <div class="auth-card">
     <div class="auth-logo">🏦</div>
-    <h2 style="text-align:center;color:var(--primary-dark);">تطبيق رفيقي</h2>
-    <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:2px;">تسجيل الدخول وفتح حساب بنكي (تجريبي)</p>
+    <h2 style="text-align:center;color:var(--navy);">رفيقي</h2>
+    <p style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:2px;">تسجيل الدخول وفتح حساب بنكي (تجريبي)</p>
 
     <div class="auth-tabs">
       <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</button>
       <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">حساب جديد (KYC)</button>
     </div>
 
-    <!-- Login Form -->
     <div id="loginForm">
       <label>رقم الهاتف</label>
       <input type="tel" id="loginPhone" placeholder="مثال: 48436080" />
@@ -162,7 +166,6 @@
       <div class="auth-hint">حساب جاهز للتجربة: الهاتف <b>48436080</b> | كلمة المرور <b>1234</b></div>
     </div>
 
-    <!-- Register + KYC Form -->
     <div id="registerForm" style="display:none;">
       <label>الاسم الكامل</label>
       <input type="text" id="regName" placeholder="مثال: محمد ولد أحمد" />
@@ -202,7 +205,7 @@
       <button class="btn-primary" onclick="doRegister()">تقديم الطلب وفتح الحساب التجريبي</button>
 
       <div class="notice-box">
-        تنبيه: هذا النموذج يحفظ البيانات والصور محلياً على الجهاز فقط لأغراض العرض والتجربة، ولا يرسل رسائل SMS/واتساب فعلية ولا ينشئ حساباً بنكياً حقيقياً. للاستفسار: <b>48436080</b>.
+        تنبيه: هذا النموذج يحفظ البيانات والصور محلياً على الجهاز فقط للعرض والتجربة، ولا يرسل رسائل SMS/واتساب فعلية ولا ينشئ حساباً بنكياً حقيقياً. للاستفسار: <b>48436080</b>.
       </div>
     </div>
   </div>
@@ -212,9 +215,9 @@
 <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
 <div class="drawer" id="drawer">
   <div class="drawer-head">
-    <img id="drawerAvatar" class="drawer-avatar" onclick="triggerPhoto()" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23008b9e'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14z'/%3E%3C/svg%3E" alt="avatar" />
-    <div id="drawerName" style="font-size:17px;font-weight:bold;">-</div>
-    <div id="drawerPhone" style="font-size:12px;opacity:.9;margin-top:4px;direction:ltr;">-</div>
+    <img id="drawerAvatar" class="drawer-avatar" onclick="triggerPhoto()" src="" alt="avatar" />
+    <div id="drawerName" style="font-size:17px;font-weight:800;">-</div>
+    <div id="drawerPhone" class="mono" style="font-size:12px;opacity:.9;margin-top:4px;">-</div>
   </div>
   <div class="drawer-item" onclick="toggleDrawer(false);triggerPhoto()">📷 تغيير الصورة الشخصية</div>
   <div class="drawer-item" onclick="toggleDrawer(false);openModal('card')">💳 البطاقة البنكية</div>
@@ -224,383 +227,9 @@
 </div>
 
 <div class="app">
-  <div class="header">
-    <div class="header-top">
-      <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
-      <div class="header-title">
-        رفيقي
-        <div class="header-sub" id="headerUser">مرحباً</div>
-      </div>
-      <div class="avatar-wrap" onclick="triggerPhoto()">
-        <img id="headerAvatar" class="avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23008b9e'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14z'/%3E%3C/svg%3E" alt="avatar" />
-        <div class="cam-badge">📷</div>
-      </div>
-    </div>
-    <div class="quick-actions">
-      <div class="qa-item" onclick="showScreen('account')"><div class="qa-circle">🧾</div><span>حسابي</span></div>
-      <div class="qa-item" onclick="showScreen('transfer')"><div class="qa-circle">💸</div><span>تحويل الأموال</span></div>
-      <div class="qa-item" onclick="openModal('bills')"><div class="qa-circle">🛍️</div><span>تسديد مشتريات</span></div>
-    </div>
-  </div>
-
-  <div class="balance-card">
-    <div>
-      <div class="bal-label">الرصيد المتاح (تجريبي)</div>
-      <div class="bal-amount" id="balanceDisplay">MRU 0.00</div>
-    </div>
-    <div class="bal-actions">
-      <button class="btn-sm btn-eye" onclick="toggleBalance()">👁</button>
-      <button class="btn-sm btn-dep" onclick="demoDeposit()">+1,000</button>
-    </div>
-  </div>
-
-  <div class="content">
-    <!-- Home Screen -->
-    <div class="screen active" id="screen-home">
-      <div class="grid-services">
-        <div class="svc-card" onclick="openModal('topup')"><span class="svc-icon">📱</span><div class="svc-title">تعبئة رصيد الهاتف</div></div>
-        <div class="svc-card" onclick="openModal('bills')"><span class="svc-icon">🧾</span><div class="svc-title">تسديد الفواتير</div></div>
-        <div class="svc-card" onclick="openModal('cheque')"><span class="svc-icon">📑</span><div class="svc-title">طلب دفتر شيكات</div></div>
-        <div class="svc-card" onclick="openModal('card')"><span class="svc-icon">💳</span><div class="svc-title">البطاقات البنكية</div></div>
-        <div class="svc-card" onclick="openModal('atm')"><span class="svc-icon">🏧</span><div class="svc-title">سحب النقود OTP</div></div>
-        <div class="svc-card" onclick="openModal('qr')"><span class="svc-icon">📷</span><div class="svc-title">رمز QR</div></div>
-        <div class="svc-card" onclick="showScreen('transfer')"><span class="svc-icon">🔄</span><div class="svc-title">تحويل سريع</div></div>
-        <div class="svc-card" onclick="showScreen('help')"><span class="svc-icon">📞</span><div class="svc-title">الدعم 48436080</div></div>
-        <div class="svc-card" onclick="openModal('gimtel')"><span class="svc-icon">🌐</span><div class="svc-title">جيمتل GIMTEL</div></div>
-      </div>
-    </div>
-
-    <!-- Account Screen -->
-    <div class="screen" id="screen-account">
-      <div class="panel">
-        <h3>تفاصيل الحساب</h3>
-        <span class="badge-kyc" id="kycStatusBadge">حالة التحقق: قيد المراجعة (تجريبي)</span>
-        <div style="font-size:13px;color:var(--muted);">صاحب الحساب: <b id="accOwner" style="color:var(--text);">-</b></div>
-        <div style="font-size:13px;color:var(--muted);margin-top:4px;">الوثيقة: <b id="accDocInfo" style="color:var(--text);">-</b></div>
-        <div class="acc-num" id="accNumber">-</div>
-        <button class="btn-primary" onclick="copyAcc()">نسخ رقم الحساب</button>
-      </div>
-      <div class="panel">
-        <h3>سجل العمليات</h3>
-        <div id="txList"></div>
-      </div>
-    </div>
-
-    <!-- Transfer Screen -->
-    <div class="screen" id="screen-transfer">
-      <div class="panel">
-        <h3>تحويل الأموال (تجريبي)</h3>
-        <label>رقم هاتف المستلم (أو رقم الحساب)</label>
-        <input type="text" id="trTo" placeholder="مثال: 48436080" />
-        <label>المبلغ (MRU)</label>
-        <input type="number" id="trAmt" placeholder="أدخل المبلغ" />
-        <label>الوصف (اختياري)</label>
-        <input type="text" id="trNote" placeholder="مثال: مصاريف" />
-        <button class="btn-primary" onclick="doTransfer()">إرسال الأموال الآن</button>
-      </div>
-    </div>
-
-    <!-- Help Screen -->
-    <div class="screen" id="screen-help">
-      <div class="panel">
-        <h3>الاستفسار وخدمة العملاء</h3>
-        <p style="font-size:14px;color:var(--muted);line-height:1.6;">لأي استفسار أو مساعدة حول تطبيق <b>رفيقي</b>، تواصل معنا مباشرة على الرقم التالي:</p>
-        <div class="acc-num" style="font-size:20px;font-weight:bold;color:var(--primary-dark);">48436080</div>
-        <a class="btn-call" href="tel:48436080">📞 اتصال مباشر بـ 48436080</a>
-        <a class="btn-wa" href="https://wa.me/22248436080" target="_blank">💬 مراسلة عبر واتساب</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bottom Nav -->
-  <div class="bottom-nav">
-    <button class="nav-btn active" id="nav-home" onclick="showScreen('home')"><span class="ico">🏠</span><span>الرئيسية</span></button>
-    <button class="nav-btn" id="nav-account" onclick="showScreen('account')"><span class="ico">📄</span><span>حسابي</span></button>
-    <button class="nav-btn" id="nav-transfer" onclick="showScreen('transfer')"><span class="ico">💸</span><span>تحويل</span></button>
-    <button class="nav-btn" id="nav-help" onclick="showScreen('help')"><span class="ico">❓</span><span>المساعدة</span></button>
-  </div>
-</div>
-
-<!-- Modal -->
-<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
-  <div class="modal">
-    <div class="modal-head">
-      <h3 id="modalTitle"></h3>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <div id="modalBody"></div>
-  </div>
-</div>
-
-<script>
-  const defaultAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23008b9e'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5C21 16.5 17 14 12 14z'/%3E%3C/svg%3E";
-
-  let db = JSON.parse(localStorage.getItem('rafiqui_db_kyc') || 'null') || {
-    users: {
-      '48436080': {
-        name: 'بمب سيد حيبل',
-        phone: '48436080',
-        pass: '1234',
-        docType: 'بطاقة التعريف الوطنية',
-        docNum: 'مؤكد',
-        kycStatus: 'مؤكد (تجريبي)',
-        accNum: '00018001002100372460303',
-        balance: 95.5,
-        hideBal: false,
-        cardFrozen: false,
-        photo: null,
-        kycPhoto: null,
-        txs: [{ title: 'رصيد افتتاحي', date: '2026-12-20', amt: 95.5, type: 'in' }]
-      }
-    },
-    currentPhone: null
-  };
-
-  let selectedChannel = 'SMS';
-  let pendingOtp = null;
-  let pendingKycPhoto = null;
-
-  function saveDB() { localStorage.setItem('rafiqui_db_kyc', JSON.stringify(db)); }
-  function currentUser() { return db.currentPhone ? db.users[db.currentPhone] : null; }
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2800);
-  }
-  function genAccNum() {
-    let s = '00018001';
-    for (let i = 0; i < 15; i++) s += Math.floor(Math.random() * 10);
-    return s;
-  }
-
-  /* Auth & KYC Logic */
-  function switchAuthTab(tab) {
-    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
-    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
-    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
-    document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
-  }
-  function selectChannel(ch) {
-    selectedChannel = ch;
-    document.getElementById('chSms').classList.toggle('active', ch === 'SMS');
-    document.getElementById('chWa').classList.toggle('active', ch === 'WhatsApp');
-  }
-  function sendDemoOtp() {
-    const phone = document.getElementById('regPhone').value.trim();
-    if (phone.length < 8) return toast('أدخل رقم الهاتف أولاً');
-    pendingOtp = String(Math.floor(100000 + Math.random() * 900000));
-    document.getElementById('otpBox').style.display = 'block';
-    document.getElementById('otpPreview').textContent = `رمز التحقق التجريبي عبر ${selectedChannel}: ${pendingOtp}`;
-    toast(`تم توليد رمز عبر ${selectedChannel} (تجريبي)`);
-  }
-  function previewKycImage(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      pendingKycPhoto = ev.target.result;
-      const img = document.getElementById('kycPreview');
-      img.src = pendingKycPhoto;
-      img.style.display = 'block';
-    };
-    reader.readAsDataURL(file);
-  }
-  function doRegister() {
-    const name = document.getElementById('regName').value.trim();
-    const phone = document.getElementById('regPhone').value.trim();
-    const otp = document.getElementById('regOtp').value.trim();
-    const docType = document.getElementById('regDocType').value;
-    const docNum = document.getElementById('regDocNum').value.trim();
-    const pass = document.getElementById('regPass').value.trim();
-
-    if (name.length < 3) return toast('أدخل الاسم الكامل');
-    if (phone.length < 8) return toast('أدخل رقم هاتف صحيح');
-    if (!pendingOtp || otp !== pendingOtp) return toast('أدخل رمز التحقق التجريبي الصحيح أولاً');
-    if (docNum.length < 4) return toast('أدخل رقم بطاقة التعريف أو جواز السفر');
-    if (!pendingKycPhoto) return toast('ارفق صورة الشخص حاملاً البطاقة أو الجواز');
-    if (pass.length < 4) return toast('كلمة المرور يجب أن تكون 4 خانات على الأقل');
-    if (db.users[phone]) return toast('هذا الرقم مسجل مسبقاً، سجّل الدخول');
-
-    db.users[phone] = {
-      name, phone, pass, docType, docNum,
-      kycStatus: 'قيد المراجعة (تجريبي)',
-      accNum: genAccNum(),
-      balance: 500,
-      hideBal: false,
-      cardFrozen: false,
-      photo: pendingKycPhoto,
-      kycPhoto: pendingKycPhoto,
-      txs: [{ title: 'رصيد ترحيبي - حساب تجريبي', date: new Date().toLocaleDateString('en-CA'), amt: 500, type: 'in' }]
-    };
-    db.currentPhone = phone;
-    pendingOtp = null;
-    pendingKycPhoto = null;
-    saveDB();
-    toast('تم تسجيل الطلب وفتح الحساب التجريبي');
-    render();
-  }
-  function doLogin() {
-    const phone = document.getElementById('loginPhone').value.trim();
-    const pass = document.getElementById('loginPass').value.trim();
-    const u = db.users[phone];
-    if (!u || u.pass !== pass) return toast('رقم الهاتف أو كلمة المرور غير صحيحة');
-    db.currentPhone = phone;
-    saveDB();
-    toast('مرحباً بك، ' + u.name);
-    render();
-  }
-  function doLogout() {
-    db.currentPhone = null;
-    saveDB();
-    render();
-    toast('تم تسجيل الخروج');
-  }
-
-  function render() {
-    const u = currentUser();
-    const auth = document.getElementById('authScreen');
-    if (!u) { auth.classList.remove('hidden'); return; }
-    auth.classList.add('hidden');
-
-    document.getElementById('headerUser').textContent = u.name;
-    document.getElementById('drawerName').textContent = u.name;
-    document.getElementById('drawerPhone').textContent = u.phone;
-    document.getElementById('accOwner').textContent = u.name;
-    document.getElementById('accDocInfo').textContent = `${u.docType} - ${u.docNum}`;
-    document.getElementById('kycStatusBadge').textContent = `حالة التحقق: ${u.kycStatus}`;
-    document.getElementById('accNumber').textContent = u.accNum;
-    document.getElementById('balanceDisplay').textContent = u.hideBal ? '••••••' : `MRU ${u.balance.toFixed(2)}`;
-    const pic = u.photo || defaultAvatar;
-    document.getElementById('headerAvatar').src = pic;
-    document.getElementById('drawerAvatar').src = pic;
-
-    const list = document.getElementById('txList');
-    list.innerHTML = u.txs.length ? u.txs.map(tx => `
-      <div class="tx-item">
-        <div><div class="tx-title">${tx.title}</div><div class="tx-date">${tx.date}</div></div>
-        <div class="tx-amt ${tx.type==='in'?'tx-in':'tx-out'}">${tx.type==='in'?'+':'-'}${tx.amt.toFixed(2)} MRU</div>
-      </div>`).join('') : '<p style="font-size:13px;color:var(--muted);">لا توجد عمليات بعد.</p>';
-  }
-
-  function showScreen(name) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById('screen-' + name).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    const nb = document.getElementById('nav-' + name);
-    if (nb) nb.classList.add('active');
-  }
-  function toggleDrawer(open) {
-    document.getElementById('drawer').classList.toggle('open', open);
-    document.getElementById('drawerOverlay').classList.toggle('open', open);
-  }
-  function toggleBalance() { const u = currentUser(); u.hideBal = !u.hideBal; saveDB(); render(); }
-  function demoDeposit() {
-    const u = currentUser();
-    u.balance += 1000;
-    u.txs.unshift({ title: 'إيداع تجريبي', date: new Date().toLocaleDateString('en-CA'), amt: 1000, type: 'in' });
-    saveDB(); render(); toast('تم إيداع 1,000 MRU (تجريبي)');
-  }
-  function copyAcc() {
-    navigator.clipboard.writeText(currentUser().accNum);
-    toast('تم نسخ رقم الحساب');
-  }
-
-  function triggerPhoto() { document.getElementById('photoInput').click(); }
-  document.getElementById('photoInput').addEventListener('change', e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      currentUser().photo = ev.target.result;
-      saveDB(); render(); toast('تم حفظ صورتك الشخصية');
-    };
-    reader.readAsDataURL(file);
-  });
-
-  function doTransfer() {
-    const u = currentUser();
-    const to = document.getElementById('trTo').value.trim();
-    const amt = parseFloat(document.getElementById('trAmt').value);
-    const note = document.getElementById('trNote').value.trim();
-    if (!to || !amt || amt <= 0) return toast('أدخل بيانات المستلم والمبلغ');
-    if (to === u.phone || to === u.accNum) return toast('لا يمكنك التحويل لنفس حسابك');
-    if (amt > u.balance) return toast('الرصيد غير كافٍ');
-
-    const date = new Date().toLocaleDateString('en-CA');
-    u.balance -= amt;
-    u.txs.unshift({ title: `تحويل إلى ${to}${note?' ('+note+')':''}`, date, amt, type: 'out' });
-
-    const target = Object.values(db.users).find(x => x.phone === to || x.accNum === to);
-    if (target) {
-      target.balance += amt;
-      target.txs.unshift({ title: `استلام من ${u.name} (${u.phone})`, date, amt, type: 'in' });
-    }
-
-    saveDB(); render();
-    document.getElementById('trTo').value = ''; document.getElementById('trAmt').value = ''; document.getElementById('trNote').value = '';
-    toast(target ? `تم التحويل التجريبي إلى ${target.name}` : 'تم تسجيل التحويل التجريبي');
-    showScreen('account');
-  }
-
-  function openModal(type) {
-    const u = currentUser();
-    const title = document.getElementById('modalTitle');
-    const body = document.getElementById('modalBody');
-    if (type === 'topup') {
-      title.textContent = 'تعبئة رصيد الهاتف';
-      body.innerHTML = `<label>المشغل</label><select id="mOp"><option>ماتل (Mattel)</option><option>موريتل (Mauritel)</option><option>شنقيتل (Chinguitel)</option></select>
-      <label>رقم الهاتف</label><input id="mPhone" placeholder="مثال: 48436080" />
-      <label>المبلغ (MRU)</label><input id="mAmt" type="number" placeholder="100" />
-      <button class="btn-primary" onclick="payModal('تعبئة رصيد')">تأكيد التعبئة</button>`;
-    } else if (type === 'bills') {
-      title.textContent = 'تسديد الفواتير / المشتريات';
-      body.innerHTML = `<label>الجهة</label><select id="mOp"><option>صوملك (SOMELEC)</option><option>سنيد (SNDE)</option><option>مشتريات متجر</option></select>
-      <label>رقم الفاتورة</label><input id="mPhone" placeholder="رقم المرجع" />
-      <label>المبلغ (MRU)</label><input id="mAmt" type="number" placeholder="200" />
-      <button class="btn-primary" onclick="payModal('تسديد فاتورة')">دفع الآن</button>`;
-    } else if (type === 'cheque') {
-      title.textContent = 'طلب دفتر شيكات';
-      body.innerHTML = `<label>عدد الأوراق</label><select><option>25 ورقة</option><option>50 ورقة</option></select>
-      <button class="btn-primary" onclick="closeModal();toast('تم إرسال طلب دفتر الشيكات')">إرسال الطلب</button>`;
-    } else if (type === 'card') {
-      title.textContent = 'البطاقة البنكية الافتراضية';
-      body.innerHTML = `<div class="vcard ${u.cardFrozen?'frozen':''}">
-        <div style="font-weight:bold;">رفيقي • GIMTEL</div>
-        <div class="vcard-num">5248 •••• •••• ${u.phone.slice(-4)}</div>
-        <div class="vcard-row"><span>${u.name}</span><span>12/29</span></div>
-      </div>
-      <button class="btn-primary" onclick="currentUser().cardFrozen=!currentUser().cardFrozen;saveDB();openModal('card');toast(currentUser().cardFrozen?'تم تجميد البطاقة':'تم تفعيل البطاقة')">${u.cardFrozen?'تفعيل البطاقة':'تجميد البطاقة'}</button>`;
-    } else if (type === 'atm') {
-      const otp = Math.floor(100000 + Math.random() * 900000);
-      title.textContent = 'سحب النقود بدون بطاقة';
-      body.innerHTML = `<p style="font-size:13px;color:var(--muted);">استخدم هذا الرمز عند أقرب صراف آلي:</p>
-      <div class="acc-num" style="font-size:26px;font-weight:bold;color:var(--primary-dark);">${otp}</div>
-      <button class="btn-primary" onclick="closeModal()">تم</button>`;
-    } else if (type === 'qr') {
-      title.textContent = 'رمز QR الخاص بحسابي';
-      body.innerHTML = `<div style="text-align:center;padding:16px;">
-        <div style="font-size:100px;line-height:1;">📲</div>
-        <div class="acc-num">${u.accNum}</div>
-      </div>`;
-    } else if (type === 'gimtel') {
-      title.textContent = 'خدمات جيمتل (GIMTEL)';
-      body.innerHTML = `<p style="font-size:14px;color:var(--muted);">حسابك جاهز للاستخدام التجريبي ضمن شبكة رفيقي.</p><button class="btn-primary" onclick="closeModal()">حسناً</button>`;
-    }
-    document.getElementById('modalBg').classList.add('open');
-  }
-  function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
-  function payModal(label) {
-    const u = currentUser();
-    const op = document.getElementById('mOp').value;
-    const amt = parseFloat(document.getElementById('mAmt').value);
-    if (!amt || amt <= 0) return toast('أدخل مبلغاً صحيحاً');
-    if (amt > u.balance) return toast('الرصيد غير كافٍ');
-    u.balance -= amt;
-    u.txs.unshift({ title: `${label} - ${op}`, date: new Date().toLocaleDateString('en-CA'), amt, type: 'out' });
-    saveDB(); render(); closeModal(); toast('تمت العملية بنجاح');
-  }
-
-  render();
-</script>
-</body>
-</html>
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="user-meta" onclick="triggerPhoto()">
+        <div class="avatar-wrap">
+          <img id="headerAvatar" class="avatar" src="" alt="avatar" />
+          <div class="cam-badge">📷</div>
