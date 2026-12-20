@@ -2,168 +2,57 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1f3a" />
-  <title>رفيقي - التطبيق البنكي</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رفيقي</title>
   <style>
-    :root {
-      --navy: #0b1f3a;
-      --navy-2: #12355b;
-      --teal: #00b894;
-      --gold: #eab308;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --danger: #ef4444;
-      --success: #16a34a;
-      --radius: 20px;
-      --shadow: 0 10px 25px rgba(11, 31, 58, 0.07);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #dbe4ee; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
-    .app { width: 100%; max-width: 440px; background: var(--bg); min-height: 100vh; position: relative; overflow-x: hidden; box-shadow: 0 0 36px rgba(11,31,58,0.16); display: flex; flex-direction: column; }
-
-    /* Auth */
-    #authScreen { position: fixed; inset: 0; background: linear-gradient(160deg, var(--navy), var(--navy-2)); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px; overflow-y: auto; }
-    #authScreen.hidden { display: none; }
-    .auth-card { width: 100%; max-width: 392px; background: #fff; border-radius: 26px; padding: 22px 18px; box-shadow: 0 20px 45px rgba(0,0,0,0.25); margin: auto; }
-    .auth-logo { width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(135deg, var(--navy), var(--teal)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 8px; }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; border-radius: 14px; padding: 4px; margin: 14px 0; }
-    .auth-tab { border: none; background: none; padding: 10px; border-radius: 11px; font-weight: 700; font-size: 13.5px; color: var(--muted); cursor: pointer; }
-    .auth-tab.active { background: var(--navy); color: #fff; }
-    .channel-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
-    .channel-btn { border: 1.5px solid #cbd5e1; background: #fff; color: var(--text); padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .channel-btn.active { border-color: var(--navy); background: #eef6ff; color: var(--navy); }
-    .otp-box { background: #f8fafc; border: 1.5px dashed var(--teal); border-radius: 14px; padding: 12px; margin-top: 10px; display: none; }
-    .otp-preview { font-size: 12px; color: var(--navy); font-weight: 700; margin-bottom: 8px; text-align: center; }
-    .kyc-preview { width: 100%; max-height: 150px; object-fit: cover; border-radius: 12px; margin-top: 8px; border: 1px solid #cbd5e1; display: none; }
-    .notice-box { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 12px; padding: 10px 12px; font-size: 11.5px; line-height: 1.55; margin-top: 12px; }
-    .auth-hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 12px; line-height: 1.5; }
-
-    /* Top Bar */
-    .topbar { background: var(--navy); color: #fff; padding: 16px 16px 68px; border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
-    .topbar-row { display: flex; align-items: center; justify-content: space-between; }
-    .user-meta { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .avatar-wrap { position: relative; width: 46px; height: 46px; }
-    .avatar { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--teal); object-fit: cover; background: #fff; display: block; }
-    .cam-badge { position: absolute; bottom: -2px; left: -2px; background: var(--gold); color: #0f172a; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff; }
-    .hello { font-size: 11px; opacity: 0.78; }
-    .username { font-size: 15px; font-weight: 800; }
-    .top-actions { display: flex; gap: 8px; }
-    .icon-btn { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.15); color: #fff; width: 40px; height: 40px; border-radius: 13px; font-size: 18px; cursor: pointer; }
-
-    /* Hero Card */
-    .hero-card { margin: -52px 16px 14px; background: linear-gradient(135deg, #0f294a 0%, #0d5c63 55%, #00b894 135%); color: #fff; border-radius: 24px; padding: 20px; box-shadow: 0 16px 32px rgba(11,31,58,0.22); }
-    .hero-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: 0.92; }
-    .chip { background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 99px; font-weight: 700; }
-    .bal-row { display: flex; justify-content: space-between; align-items: flex-end; margin: 16px 0 14px; }
-    .bal-val { font-size: 28px; font-weight: 900; direction: ltr; }
-    .bal-btns { display: flex; gap: 6px; }
-    .pill-btn { border: none; border-radius: 99px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .pill-light { background: rgba(255,255,255,0.18); color: #fff; }
-    .pill-gold { background: var(--gold); color: #0f172a; }
-    .hero-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: 0.92; border-top: 1px solid rgba(255,255,255,0.16); padding-top: 10px; }
-    .mono { font-family: monospace; direction: ltr; }
-
-    /* Content */
-    .content { flex: 1; padding: 0 16px 92px; }
-    .screen { display: none; }
-    .screen.active { display: block; }
-    .section-title { font-size: 14px; font-weight: 800; color: var(--navy); margin: 4px 0 10px; }
-    .quick-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-    .q-btn { background: var(--card); border: none; border-radius: 18px; padding: 12px 6px; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
-    .q-ico { width: 42px; height: 42px; border-radius: 14px; background: #eef6ff; color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 20px; }
-    .q-lbl { font-size: 11.5px; font-weight: 700; }
-
-    .services-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 16px; }
-    .srv-tile { background: var(--card); border-radius: 18px; padding: 14px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; cursor: pointer; border: 1px solid #e2e8f0; }
-    .srv-badge { width: 42px; height: 42px; border-radius: 13px; background: #f0fdfa; color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-    .srv-name { font-size: 13px; font-weight: 700; }
-
-    .panel { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
-    .panel h3 { font-size: 15px; margin-bottom: 10px; color: var(--navy); }
-    .badge-kyc { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; margin-bottom: 8px; }
-    .acc-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 11px; border-radius: 12px; font-family: monospace; font-size: 13.5px; text-align: center; direction: ltr; margin: 8px 0; }
-    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #f1f5f9; }
-    .tx-item:last-child { border-bottom: none; }
-    .tx-title { font-size: 13.5px; font-weight: 700; }
-    .tx-date { font-size: 11px; color: var(--muted); }
-    .tx-amt { font-weight: 800; font-size: 13.5px; direction: ltr; }
-    .tx-in { color: var(--success); }
-    .tx-out { color: var(--danger); }
-
-    label { display: block; font-size: 12.5px; font-weight: 700; margin: 10px 0 4px; }
-    input, select { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14px; outline: none; background: #fff; }
-    .btn-primary { width: 100%; padding: 13px; border: none; border-radius: 14px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 12px; }
-    .btn-secondary { width: 100%; padding: 11px; border: 1.5px solid var(--navy); border-radius: 14px; background: #eef6ff; color: var(--navy); font-size: 13.5px; font-weight: 700; cursor: pointer; margin-top: 8px; }
-    .btn-wa { background: #25d366; color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 14px; font-weight: 800; margin-top: 10px; }
-    .btn-call { background: var(--navy); color: #fff; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 14px; font-weight: 800; margin-top: 10px; }
-
-    /* Drawer */
-    .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 900; display: none; }
-    .drawer-overlay.open { display: block; }
-    .drawer { position: fixed; top: 0; right: -290px; width: 280px; height: 100%; background: #fff; z-index: 950; transition: right 0.25s ease; display: flex; flex-direction: column; }
-    .drawer.open { right: 0; }
-    .drawer-head { background: var(--navy); color: #fff; padding: 26px 18px; text-align: center; }
-    .drawer-avatar { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--teal); object-fit: cover; background: #fff; margin: 0 auto 10px; display: block; cursor: pointer; }
-    .drawer-item { padding: 14px 18px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 14px; font-weight: 700; color: var(--text); text-decoration: none; }
-
-    /* Bottom Nav */
-    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 440px; background: #fff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0 10px; z-index: 500; }
-    .nav-btn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-    .nav-btn span.ico { font-size: 20px; }
-    .nav-btn.active { color: var(--navy); }
-
-    /* Modal & Toast */
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 1000; display: none; align-items: flex-end; justify-content: center; }
-    .modal-bg.open { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 440px; border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 20px 18px 28px; max-height: 85vh; overflow-y: auto; }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .modal-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
-    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; z-index: 10000; display: none; text-align: center; }
-    .toast.show { display: block; }
+    body { margin:0; font-family: Tahoma, Arial, sans-serif; background:#0b1f3a; color:#fff; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:16px; }
+    .box { width:100%; max-width:380px; background:#fff; color:#0f172a; border-radius:20px; padding:20px; }
+    input { width:100%; padding:10px; margin:6px 0 12px; border:1px solid #cbd5e1; border-radius:10px; box-sizing:border-box; }
+    button { width:100%; padding:12px; border:0; border-radius:10px; background:#00b894; color:#fff; font-weight:bold; cursor:pointer; }
+    .app { display:none; }
+    .row { display:flex; justify-content:space-between; margin:8px 0; }
+    a { display:block; text-align:center; margin-top:12px; color:#0b1f3a; font-weight:bold; }
   </style>
 </head>
 <body>
+  <div class="box" id="login">
+    <h2 style="margin:0 0 10px;text-align:center;">رفيقي — دخول</h2>
+    <input id="phone" placeholder="رقم الهاتف (مثال: 48436080)" value="48436080" />
+    <input id="pass" type="password" placeholder="كلمة المرور (1234)" value="1234" />
+    <button onclick="enterApp()">دخول</button>
+    <a href="tel:48436080">الدعم: 48436080</a>
+  </div>
 
-<input type="file" id="photoInput" accept="image/*" hidden />
-<div class="toast" id="toast"></div>
+  <div class="box app" id="app">
+    <div class="row"><b>بمب سيد حيبل</b><span id="bal">MRU 95.50</span></div>
+    <p style="font-size:13px;color:#475569;">الحساب: 00018001002100372460303</p>
+    <input id="to" placeholder="تحويل إلى رقم / حساب" />
+    <input id="amt" type="number" placeholder="المبلغ" />
+    <button onclick="send()">إرسال</button>
+    <button style="background:#0b1f3a;margin-top:8px;" onclick="logout()">خروج</button>
+  </div>
 
-<!-- Auth Screen -->
-<div id="authScreen">
-  <div class="auth-card">
-    <div class="auth-logo">🏦</div>
-    <h2 style="text-align:center;color:var(--navy);">رفيقي</h2>
-    <p style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:2px;">تسجيل الدخول وفتح حساب بنكي (تجريبي)</p>
-
-    <div class="auth-tabs">
-      <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</button>
-      <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">حساب جديد (KYC)</button>
-    </div>
-
-    <div id="loginForm">
-      <label>رقم الهاتف</label>
-      <input type="tel" id="loginPhone" placeholder="مثال: 48436080" />
-      <label>كلمة المرور</label>
-      <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" />
-      <button type="button" class="btn-primary" onclick="doLogin()">دخول إلى حسابي</button>
-      <div class="auth-hint">حساب جاهز للتجربة: الهاتف <b>48436080</b> | كلمة المرور <b>1234</b></div>
-    </div>
-
-    <div id="registerForm" style="display:none;">
-      <label>الاسم الكامل</label>
-      <input type="text" id="regName" placeholder="مثال: محمد ولد أحمد" />
-
-      <label>رقم الهاتف</label>
-      <input type="tel" id="regPhone" placeholder="8 أرقام (مثال: 46123456)" />
-
-      <label>طريقة إرسال رمز التحقق (OTP)</label>
-      <div class="channel-row">
-        <button type="button" class="channel-btn active" id="chSms" onclick="selectChannel('SMS')">📩 SMS</button>
-        <button type="button" class="channel-btn" id="chWa" onclick="selectChannel('WhatsApp')">💬 واتساب</button>
-      </div>
-      <button type="button" class="btn-secondary" onclick="sendDemoOtp()">إرسال رمز التحقق (تجريبي)</button>
-
-      <div class="otp-box" id="otpBox">
-        <div class="otp-
+  <script>
+    let bal = Number(localStorage.getItem('rafiqui_bal') || 95.5);
+    function enterApp() {
+      if (!document.getElementById('phone').value.trim()) return alert('أدخل الرقم');
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      document.getElementById('bal').textContent = 'MRU ' + bal.toFixed(2);
+    }
+    function send() {
+      const amt = Number(document.getElementById('amt').value);
+      if (!amt || amt <= 0 || amt > bal) return alert('مبلغ غير صحيح');
+      bal -= amt;
+      localStorage.setItem('rafiqui_bal', bal);
+      document.getElementById('bal').textContent = 'MRU ' + bal.toFixed(2);
+      document.getElementById('amt').value = '';
+      alert('تم التحويل');
+    }
+    function logout() {
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('login').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
