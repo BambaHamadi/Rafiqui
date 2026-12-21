@@ -43,3 +43,30 @@ CREATE TABLE ledger_entries (
   amount_minor BIGINT NOT NULL CHECK (amount_minor > 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+export function hasDuplicateDigits(password) {
+  const seen = new Set();
+  for (const ch of password) {
+    if (ch >= "0" && ch <= "9") {
+      if (seen.has(ch)) return true;
+      seen.add(ch);
+    }
+  }
+  return false;
+}
+
+export const registerApi = {
+  requestOtp: (phone, channel = "whatsapp") =>
+    apiRequest("/v1/auth/otp/request", {
+      method: "POST",
+      body: JSON.stringify({ phone, channel }),
+    }),
+
+  register: async ({ phone, code, fullName, docType, docNumber, password }) => {
+    const data = await apiRequest("/v1/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ phone, code, fullName, docType, docNumber, password }),
+    });
+    sessionStorage.setItem("rafiqi_token", data.accessToken);
+    return data;
+  },
+};
