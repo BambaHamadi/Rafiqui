@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل الدخول | RAFIQI BANK</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #0b1220;
+      color: #f1f5f9;
+    }
+    .card {
+      width: 100%;
+      max-width: 410px;
+      background: #111a2e;
+      border: 1px solid #24324f;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    .sub { margin: 0 0 18px; color: #94a3b8; font-size: 13px; }
+    label { display: block; margin: 12px 0 6px; font-size: 13px; color: #cbd5e1; }
+    input, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    input {
+      border: 1px solid #2d3f63;
+      background: #0b1220;
+      color: #f8fafc;
+    }
+    button {
+      margin-top: 16px;
+      border: none;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .link {
+      display: block;
+      margin-top: 14px;
+      text-align: center;
+      color: #60a5fa;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .msg {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+    }
+    .msg.error { display: block; background: #3b1219; color: #fca5a5; border: 1px solid #7f1d1d; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>مرحباً بك في RAFIQI BANK</h1>
+    <p class="sub">تسجيل الدخول برقم الهاتف وكلمة المرور</p>
+
+    <label for="phone">رقم الهاتف الموريتاني</label>
+    <input id="phone" type="tel" inputmode="numeric" placeholder="مثال: 22123456 أو +22222123456" />
+
+    <label for="password">كلمة المرور</label>
+    <input id="password" type="password" placeholder="أدخل كلمة المرور" />
+
+    <button id="loginBtn" type="button">تسجيل الدخول</button>
+    <a class="link" href="./register.html">ليس لديك حساب؟ إنشاء حساب جديد</a>
+
+    <div id="statusMsg" class="msg"></div>
+  </main>
+
+  <script type="module">
+    import { createClient } from "https://jsdelivr.net";
+
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRwanZ6bG1hbm9mZWNsb3F2dmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODA1MTQsImV4cCI6MjExMzQ1NjUxNH0.p43QaiXn3E45SQEYdx3r2FHqufOtP9cGHJnnStZvGrg";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const $ = (id) => document.getElementById(id);
+
+    function normalizeMauritaniaPhone(raw) {
+      const digits = String(raw).replace(/\D/g, "");
+      const local = digits.startsWith("222") ? digits.slice(3) : digits;
+      if (!/^[234]\d{7}$/.test(local)) {
+        throw new Error("أدخل رقم هاتف موريتاني صحيح.");
+      }
+      return `+222${local}`;
+    }
+
+    function showError(text) {
+      const box = $("statusMsg");
+      box.textContent = text;
+      box.className = "msg error";
+    }
+
+    const { data: existingSession } = await supabase.auth.getSession();
+    if (existingSession?.session) {
+      window.location.href = "./dashboard.html";
+    }
+
+    $("loginBtn").addEventListener("click", async () => {
+      try {
+        $("loginBtn").disabled = true;
+        const phone = normalizeMauritaniaPhone($("phone").value);
+        const password = $("password").value;
+        if (!password) throw new Error("أدخل كلمة المرور.");
+
+        const { error } = await supabase.auth.signInWithPassword({ phone, password });
+        if (error) throw error;
+
+        window.location.href = "./dashboard.html";
+      } catch (err) {
+        showError(err.message || "بيانات الدخول غير صحيحة.");
+      } finally {
+        $("loginBtn").disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
