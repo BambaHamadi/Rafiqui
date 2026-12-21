@@ -18,7 +18,7 @@
     <h1>مرحباً بعودتك</h1><p class="sub">سجّل الدخول إلى حسابك في رفيقي بنك</p>
     <div class="field"><label for="phone">رقم الهاتف الموريتاني</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="مثال: 22123456 أو +22222123456"></div>
     <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور"></div>
-    <a class="inline-link" href="./reset-password.html">نسيت كلمة المرور؟</a>
+    <span class="inline-link">استعادة كلمة المرور: قريباً</span>
     <button class="primary" id="loginBtn" type="button">تسجيل الدخول</button>
     <a class="text-link" href="./register.html">مستخدم جديد؟ إنشاء حساب الآن</a>
     <div id="statusMsg" class="msg" role="alert"></div>
@@ -27,89 +27,26 @@
   <footer class="footer">© RAFIQI BANK — جميع الحقوق محفوظة</footer>
 </main>
 <script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const SUPABASE_URL = "https://dpjvzlmanofecloqvvdz.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRwanZ6bG1hbm9mZWNsb3F2dmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODA1MTQsImV4cCI6MjExMzQ1NjUxNH0.p43QaiXn3E45SQEYdx3r2FHqufOtP9cGHJnnStZvGrg";
-const supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const $=id=>document.getElementById(id);
-function normalizeMauritaniaPhone(raw){
- const digits=String(raw).replace(/\D/g,"");const local=digits.startsWith("222")?digits.slice(3):digits;
- if(!/^[234]\d{7}$/.test(local))throw new Error("أدخل رقم هاتف موريتاني صحيحاً من 8 أرقام.");
- return `+222${local}`;
-}
-function showError(message){const box=$("statusMsg");box.textContent=message;box.className="msg error";}
-try{const {data}=await supabase.auth.getSession();if(data?.session)location.href="./dashboard.html";}catch(e){showError("تعذّر الاتصال بخدمة الحسابات حالياً.");}
-$("loginBtn").addEventListener("click",async()=>{
- const btn=$("loginBtn");
- try{btn.disabled=true;const phone=normalizeMauritaniaPhone($("phone").value);const password=$("password").value;
- if(!password)throw new Error("أدخل كلمة المرور.");
- const {error}=await supabase.auth.signInWithPassword({phone,password});if(error)throw error;
- location.href="./dashboard.html";
- }catch(err){showError(err.message||"تعذّر تسجيل الدخول. تحقق من البيانات وحاول مجدداً.");}
- finally{btn.disabled=false;}
-});
-</script></body></html>
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff"><title>إنشاء حساب | RAFIQI BANK</title>
-<link rel="stylesheet" href="./rafiqi.css">
-</head>
-<body><main class="page">
-<header class="brand"><div class="logo"><div class="logo-mark">R</div><div class="logo-words"><b>RAFIQI</b><span>BANK</span></div></div><div class="logo-caption">YOUR TRUST • YOUR BANK</div></header>
-<section class="hero"><img src="./rafiqi-portrait.png" alt="صورة صاحب تطبيق رفيقي بنك"><div class="hero-copy"><strong>ابدأ رحلتك المصرفية معنا</strong><span>حسابك الرقمي بخطوات بسيطة</span></div></section>
-<section class="content">
-<h1>إنشاء حساب جديد</h1><p class="sub">العملة الأساسية: الأوقية الموريتانية (MRU)</p>
-<section id="step1">
-<div class="field"><label for="phone">1. رقم الهاتف الموريتاني</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="مثال: 22123456 أو +22222123456"></div>
-<div class="field"><label for="channel">طريقة استلام رمز التحقق</label><select id="channel"><option value="whatsapp">WhatsApp (واتساب)</option><option value="sms">SMS (رسالة نصية)</option></select></div>
-<button class="primary" id="sendOtpBtn" type="button">إرسال رمز التحقق</button>
-</section>
-<section id="step2" class="hidden">
-<div class="field"><label for="otp">رمز التحقق (6 أرقام)</label><input id="otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>
-<div class="field"><label for="fullName">الاسم الكامل</label><input id="fullName" type="text" autocomplete="name" placeholder="الاسم كما في الوثيقة"></div>
-<div class="field"><label for="docType">2. نوع الوثيقة الوطنية</label><select id="docType"><option value="national_id">بطاقة التعريف الوطنية</option><option value="passport">جواز السفر</option></select></div>
-<div class="field"><label for="docNumber">رقم الوثيقة</label><input id="docNumber" type="text" placeholder="أدخل رقم البطاقة أو الجواز"></div>
-<div class="field"><label for="password">3. كلمة مرور قوية</label><input id="password" type="password" autocomplete="new-password" placeholder="10 أحرف على الأقل"></div>
-<ul class="rules" id="pwRules"><li id="rLen">• 10 أحرف على الأقل</li><li id="rCase">• حرف كبير وحرف صغير</li><li id="rSym">• رقم واحد على الأقل ورمز خاص</li><li id="rDup">• لا يوجد أي رقم مكرر (0–9)</li></ul>
-<div class="row"><button id="backBtn" type="button" class="primary" style="background:#e8edf3;color:#344256">تغيير الرقم</button><button id="registerBtn" type="button" class="primary">إنشاء الحساب</button></div>
-</section>
-<div id="statusMsg" class="msg" role="alert"></div><a class="text-link" href="./login.html">لديك حساب بالفعل؟ تسجيل الدخول</a>
-<div class="security"><i></i> حماية بيانات الحساب • MRU</div>
-</section><footer class="footer">© RAFIQI BANK — جميع الحقوق محفوظة</footer></main>
-<script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const SUPABASE_URL="https://dpjvzlmanofecloqvvdz.supabase.co";
-const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRwanZ6bG1hbm9mZWNsb3F2dmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODA1MTQsImV4cCI6MjExMzQ1NjUxNH0.p43QaiXn3E45SQEYdx3r2FHqufOtP9cGHJnnStZvGrg";
-const supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY),$=id=>document.getElementById(id);let currentPhone="",currentChannel="sms";
-function showMsg(text,type="error"){const box=$("statusMsg");box.textContent=text;box.className=`msg ${type}`;}
-function normalizeMauritaniaPhone(raw){const digits=String(raw).replace(/\D/g,"");const local=digits.startsWith("222")?digits.slice(3):digits;if(!/^[234]\d{7}$/.test(local))throw new Error("أدخل رقم هاتف موريتاني صحيحاً من 8 أرقام.");return `+222${local}`;}
-function checkPassword(pw){
- const lenOk=pw.length>=10,caseOk=/[a-z]/.test(pw)&&/[A-Z]/.test(pw),symOk=/\d/.test(pw)&&/[^A-Za-z0-9]/.test(pw);
- const digits=[...pw].filter(c=>/\d/.test(c));const noDupOk=digits.length>0&&new Set(digits).size===digits.length;
- $("rLen").className=lenOk?"ok":"bad";$("rCase").className=caseOk?"ok":"bad";$("rSym").className=symOk?"ok":"bad";$("rDup").className=noDupOk?"ok":"bad";
- $("rDup").textContent=noDupOk?"• لا يوجد أي رقم مكرر (0–9)":"• يجب وجود أرقام دون تكرار";
- return lenOk&&caseOk&&symOk&&noDupOk;
-}
-$("password").addEventListener("input",e=>checkPassword(e.target.value));
-$("backBtn").addEventListener("click",()=>{$("step2").classList.add("hidden");$("step1").classList.remove("hidden");$("statusMsg").className="msg";});
-$("sendOtpBtn").addEventListener("click",async()=>{
- const btn=$("sendOtpBtn");try{btn.disabled=true;currentPhone=normalizeMauritaniaPhone($("phone").value);currentChannel=$("channel").value;
- const {error}=await supabase.auth.signInWithOtp({phone:currentPhone,options:{channel:currentChannel}});if(error)throw error;
- $("step1").classList.add("hidden");$("step2").classList.remove("hidden");showMsg(`تم طلب إرسال رمز التحقق إلى ${currentPhone}.`,"success");
- }catch(err){showMsg(err.message||"تعذّر إرسال رمز التحقق.");}finally{btn.disabled=false;}
-});
-$("registerBtn").addEventListener("click",async()=>{
- const btn=$("registerBtn");try{btn.disabled=true;const otpCode=$("otp").value.trim(),fullName=$("fullName").value.trim(),docType=$("docType").value,docNumber=$("docNumber").value.trim().toUpperCase().replace(/\s+/g,""),password=$("password").value;
- if(!/^\d{6}$/.test(otpCode))throw new Error("أدخل رمز التحقق المكوّن من 6 أرقام.");if(!fullName)throw new Error("أدخل الاسم الكامل.");
- if(docType==="national_id"&&!/^\d{10}$/.test(docNumber))throw new Error("رقم بطاقة التعريف الوطنية يجب أن يكون 10 أرقام.");
- if(docType==="passport"&&!/^[A-Z0-9]{6,12}$/.test(docNumber))throw new Error("رقم جواز السفر يجب أن يكون بين 6 و12 خانة.");
- if(!checkPassword(password))throw new Error("كلمة المرور لا تستوفي الشروط.");
- const {error:otpErr}=await supabase.auth.verifyOtp({phone:currentPhone,token:otpCode,type:"sms"});if(otpErr)throw otpErr;
- const {error:pwErr}=await supabase.auth.updateUser({password});if(pwErr)throw pwErr;
- const {data:accountId,error:rpcErr}=await supabase.rpc("complete_rafiqi_registration",{p_full_name:fullName,p_doc_type:docType,p_doc_number:docNumber,p_password_check:password});if(rpcErr)throw rpcErr;
- showMsg(`تم إنشاء الحساب بنجاح. معرّف المحفظة: ${accountId}`,"success");
- }catch(err){showMsg(err.message||"تعذّر إكمال إنشاء الحساب.");}finally{btn.disabled=false;}
+import { supabase, normalizeMauritaniaPhone, friendlyError } from "./supabase-client.js";
+const $ = id => document.getElementById(id);
+function showMessage(message) { const box=$("statusMsg"); box.textContent=message; box.className="msg error"; }
+try {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  if (data?.session) location.replace("./dashboard.html");
+} catch (error) { showMessage("تعذّر الاتصال بخدمة الحسابات: " + friendlyError(error)); }
+$("loginBtn").addEventListener("click", async () => {
+  const btn=$("loginBtn");
+  try {
+    btn.disabled=true;
+    const phone=normalizeMauritaniaPhone($("phone").value);
+    const password=$("password").value;
+    if (!password) throw new Error("أدخل كلمة المرور.");
+    const { data, error } = await supabase.auth.signInWithPassword({ phone, password });
+    if (error) throw error;
+    if (!data?.session) throw new Error("لم يتم إنشاء جلسة دخول. تحقق من إعدادات الحساب.");
+    location.replace("./dashboard.html");
+  } catch (error) { showMessage(friendlyError(error)); }
+  finally { btn.disabled=false; }
 });
 </script></body></html>
