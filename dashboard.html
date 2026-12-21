@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حسابي | RAFIQI BANK</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0b1220;
+      color: #f1f5f9;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 480px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #172554;
+      color: #93c5fd;
+      border: 1px solid #1e40af;
+    }
+    .card {
+      background: #111a2e;
+      border: 1px solid #24324f;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .balance-label { font-size: 13px; color: #94a3b8; }
+    .balance-val { font-size: 28px; font-weight: 800; margin: 6px 0; color: #4ade80; }
+    .meta { font-size: 12px; color: #94a3b8; }
+    h2 { margin: 0 0 12px; font-size: 16px; }
+    label { display: block; margin: 10px 0 5px; font-size: 13px; color: #cbd5e1; }
+    input, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    input {
+      border: 1px solid #2d3f63;
+      background: #0b1220;
+      color: #f8fafc;
+    }
+    button {
+      margin-top: 12px;
+      border: none;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.logout {
+      width: auto;
+      margin: 0;
+      padding: 7px 12px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      font-size: 12px;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .tx-list { list-style: none; padding: 0; margin: 0; }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #1e293b;
+      font-size: 13px;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .credit { color: #4ade80; font-weight: 700; }
+    .debit { color: #f87171; font-weight: 700; }
+    .msg {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+    }
+    .msg.error { display: block; background: #3b1219; color: #fca5a5; border: 1px solid #7f1d1d; }
+    .msg.success { display: block; background: #0d2e1c; color: #86efac; border: 1px solid #166534; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <span class="badge">RAFIQI BANK · قاعدة بيانات حية</span>
+      <button id="logoutBtn" class="logout" type="button">تسجيل الخروج</button>
+    </div>
+
+    <section class="card">
+      <div class="balance-label">إجمالي الرصيد المتاح · MRU</div>
+      <div class="balance-val" id="balanceVal">...</div>
+      <div class="meta" id="profileMeta">جاري تحميل بيانات الحساب...</div>
+    </section>
+
+    <section class="card">
+      <h2>تحويل فوري إلى محفظة أخرى</h2>
+      <label for="recipientPhone">رقم هاتف المستلم</label>
+      <input id="recipientPhone" type="tel" inputmode="numeric" placeholder="مثال: 36123456 أو +22236123456" />
+
+      <label for="amount">المبلغ (MRU)</label>
+      <input id="amount" type="number" min="1" step="1" placeholder="1000" />
+
+      <label for="desc">الوصف (اختياري)</label>
+      <input id="desc" type="text" placeholder="تحويل عائلي / دفعة" />
+
+      <button id="sendBtn" type="button">تأكيد التحويل</button>
+      <div id="txMsg" class="msg"></div>
+    </section>
+
+    <section class="card">
+      <h2>آخر العمليات</h2>
+      <ul class="tx-list" id="txList">
+        <li class="meta">جاري تحميل السجل...</li>
+      </ul>
+    </section>
+  </main>
+
+  <script type="module">
+    import { createClient } from "https://jsdelivr.net";
+
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRwanZ6bG1hbm9mZWNsb3F2dmR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4ODA1MTQsImV4cCI6MjExMzQ1NjUxNH0.p43QaiXn3E45SQEYdx3r2FHqufOtP9cGHJnnStZvGrg";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const $ = (id) => document.getElementById(id);
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    const session = sessionData?.session;
+    if (!session) {
+      window.location.href = "./login.html";
+    }
+
+    function normalizeMauritaniaPhone(raw) {
+      const digits = String(raw).replace(/\D/g, "");
+      const local = digits.startsWith("222") ? digits.slice(3) : digits;
+      if (!/^[234]\d{7}$/.test(local)) {
+        throw new Error("أدخل رقم هاتف موريتاني صحيح للمستلم.");
+      }
+      return `+222${local}`;
+    }
+
+    function showMsg(text, type = "error") {
+      const box = $("txMsg");
+      box.textContent = text;
+      box.className = `msg ${type}`;
+    }
+
+    async function loadDashboard() {
+      const uid = session.user.id;
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name, phone, doc_type, doc_last4, kyc_status")
+        .eq("id", uid)
+        .single();
+
+      const { data: account } = await supabase
+        .from("accounts")
+        .select("id, currency")
+        .eq("user_id", uid)
+        .eq("account_type", "wallet")
+        .single();
+
+      if (!account) return;
+
+      const { data: entries } = await supabase
+        .from("ledger_entries")
+        .select("id, direction, amount_minor, created_at")
+        .eq("account_id", account.id)
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      let balance = 0;
+      for (const e of entries || []) {
+        const amt = Number(e.amount_minor);
+        balance += e.direction === "credit" ? amt : -amt;
+      }
+
+      $("balanceVal").textContent = `${balance.toLocaleString("en-US")} ${account.currency}`;
+      if (profile) {
+        const docLabel = profile.doc_type === "passport" ? "جواز" : "بطاقة تعريف";
+        $("profileMeta").textContent =
+          `${profile.full_name} · ${profile.phone} · ${docLabel} (****${profile.doc_last4})`;
+      }
+
+      const list = $("txList");
+      list.innerHTML = "";
+      if (!entries || entries.length === 0) {
+        list.innerHTML = `<li class="meta">لا توجد عمليات مسجلة بعد.</li>`;
+        return;
+      }
+
+      for (const e of entries) {
+        const li = document.createElement("li");
+        li.className = "tx-item";
+        const sign = e.direction === "credit" ? "+" : "-";
+        const cls = e.direction === "credit" ? "credit" : "debit";
+        const dateStr = new Date(e.created_at).toLocaleString("ar-MR");
+        li.innerHTML = `
+          <div>
+            <div>${e.direction === "credit" ? "استلام رصيد" : "تحويل صادر"}</div>
+            <div class="meta">${dateStr}</div>
+          </div>
+          <div class="${cls}">${sign}${Number(e.amount_minor).toLocaleString("en-US")} MRU</div>
+        `;
+        list.appendChild(li);
+      }
+    }
+
+    $("sendBtn").addEventListener("click", async () => {
+      try {
+        $("sendBtn").disabled = true;
+        const recipientPhone = normalizeMauritaniaPhone($("recipientPhone").value);
+        const amountMinor = Math.floor(Number($("amount").value));
+        const description = $("desc").value.trim() || "تحويل";
+
+        if (!Number.isFinite(amountMinor) || amountMinor <= 0) {
+          throw new Error("أدخل مبلغاً صحيحاً أكبر من الصفر.");
+        }
+
+        const { data: txId, error } = await supabase.rpc("execute_rafiqi_transfer", {
+          p_idempotency_key: crypto.randomUUID(),
+          p_recipient_phone: recipientPhone,
+          p_amount_minor: amountMinor,
+          p_description: description,
+        });
+        if (error) throw error;
+
+        $("recipientPhone").value = "";
+        $("amount").value = "";
+        $("desc").value = "";
+        showMsg(`تم التحويل بنجاح. مرجع العملية: ${txId}`, "success");
+        await loadDashboard();
+      } catch (err) {
+        showMsg(err.message || "تعذّر إتمام التحويل.");
+      } finally {
+        $("sendBtn").disabled = false;
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      window.location.href = "./login.html";
+    });
+
+    await loadDashboard();
+  </script>
+</body>
+</html>
