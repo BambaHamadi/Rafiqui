@@ -1,5 +1,4 @@
-<script type="module" src="./app.js?v=4"></script>
-// تسجيل الدخول بالبريد للمدير أو الهاتف للعضو
+
 $('loginForm')?.addEventListener('submit', async e => {
   e.preventDefault();
 
