@@ -1,20 +1,53 @@
 
 import { supabase } from './supabase.js';
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
+let currentUser = null;
+let isAdmin = false;
+let pendingProfile = null;
+
+function notice(text) {
+  const el = $('notice');
+  if (el) {
+    el.textContent = text;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 4000);
+  } else {
+    alert(text);
+  }
+}
+
+function message(text, error = false) {
+  const el = $('authMessage');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'message ' + (error ? 'error' : 'success');
+}
+
+function tab(name) {
+  document.querySelectorAll('.tab').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === name)
+  );
+  $('loginForm')?.classList.toggle('hidden', name !== 'login');
+  $('registerForm')?.classList.toggle('hidden', name !== 'register');
+  $('otpForm')?.classList.add('hidden');
+  message('');
+}
+
+// شاشة البداية
 const splash = $('splash');
 const app = $('app');
 
-setTimeout(() => {
-  if (splash) {
+if (splash && app) {
+  setTimeout(() => {
     splash.classList.add('fade-out');
     setTimeout(() => {
       splash.remove();
-      app?.classList.remove('hidden');
+      app.classList.remove('hidden');
     }, 450);
-  }
-}, 2300);
+  }, 2300);
+}
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -22,140 +55,311 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-let pendingProfile = null;
-let currentUser = null;
-let isAdmin = false;
+// إنشاء زر الإدارة
+function createAdminButton() {
+  let btn = $('openAdminBtn');
 
-function message(text, bad = false) {
-  const el = $('authMessage');
-  if (!el) return;
-  el.textContent = text;
-  el.className = 'message ' + (bad ? 'error' : 'success');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.id = 'openAdminBtn';
+    btn.type = 'button';
+    btn.textContent = 'لوحة إدارة RAFIQI BANK';
+
+    btn.style.cssText = `
+      display:block;
+      width:100%;
+      margin:18px 0;
+      padding:15px;
+      background:#d9b66b;
+      color:#071426;
+      border:0;
+      border-radius:12px;
+      font-size:16px;
+      font-weight:bold;
+      font-family:inherit;
+      cursor:pointer;
+    `;
+
+    $('homeView')?.appendChild(btn);
+  }
+
+  btn.onclick = openAdmin;
 }
 
-function notice(text) {
-  const n = $('notice');
-  if (!n) return;
-  n.textContent = text;
-  n.classList.add('show');
-  setTimeout(() => n.classList.remove('show'), 3200);
-}
-
-function tab(name) {
-  document.querySelectorAll('.tab').forEach(b =>
-    b.classList.toggle('active', b.dataset.tab === name)
-  );
-
-  $('loginForm')?.classList.toggle('hidden', name !== 'login');
-  $('registerForm')?.classList.toggle('hidden', name !== 'register');
-  $('otpForm')?.classList.add('hidden');
-
-  message('');
-}
-
-document.querySelectorAll('.tab').forEach(b => {
-  b.addEventListener('click', () => tab(b.dataset.tab));
-});
-
-// إنشاء واجهة لوحة الإدارة
-function createAdminInterface() {
-  if ($('adminView')) return;
-
-  const style = document.createElement('style');
-  style.textContent = `
-    #adminView { padding:16px; color:var(--text); }
-    .admin-header { display:flex; justify-content:space-between;
-      align-items:center; gap:10px; margin-bottom:18px; }
-    .admin-card { background:var(--panel); border:1px solid var(--line);
-      border-radius:14px; padding:14px; margin-bottom:12px; }
-    .admin-stat { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
-    .admin-stat .admin-card { margin:0; }
-    .admin-value { color:var(--gold); font-size:23px; font-weight:800; }
-    .admin-user { display:flex; justify-content:space-between;
-      align-items:center; gap:10px; flex-wrap:wrap; }
-    .admin-muted { color:var(--muted); font-size:13px; }
-    .admin-btn { border:1px solid var(--gold); background:transparent;
-      color:var(--gold); border-radius:9px; padding:8px 12px;
-      cursor:pointer; font-family:inherit; }
-    .admin-btn.primary { background:var(--gold); color:#071426; }
-    .admin-section-title { margin:22px 0 10px; font-size:17px; }
-    .admin-error { color:#ff7777; padding:10px 0; }
-    .admin-status { font-size:12px; padding:4px 8px; border-radius:20px; }
-    .admin-status.active { color:#24d69b; background:#124535; }
-    .admin-status.suspended { color:#ff8888; background:#502626; }
-  `;
-  document.head.appendChild(style);
-
-  const view = document.createElement('section');
-  view.id = 'adminView';
-  view.className = 'hidden';
-
-  view.innerHTML = `
-    <div class="admin-header">
-      <div>
-        <h2>لوحة إدارة RAFIQI BANK</h2>
-        <div class="admin-muted">إدارة الأعضاء ومتابعة النشاط</div>
-      </div>
-      <button class="admin-btn" id="adminBack">رجوع</button>
-    </div>
-
-    <div class="admin-stat">
-      <div class="admin-card">
-        <div class="admin-muted">عدد الأعضاء</div>
-        <div class="admin-value" id="adminUsersCount">—</div>
-      </div>
-      <div class="admin-card">
-        <div class="admin-muted">الحسابات الموقوفة</div>
-        <div class="admin-value" id="adminSuspendedCount">—</div>
-      </div>
-    </div>
-
-    <div class="admin-header" style="margin-top:18px">
-      <h3>الأعضاء</h3>
-      <button class="admin-btn primary" id="adminRefresh">تحديث البيانات</button>
-    </div>
-    <div id="adminUsers"></div>
-
-    <h3 class="admin-section-title">سجل تسجيل الدخول</h3>
-    <div id="adminActivity"></div>
-
-    <h3 class="admin-section-title">سجل المعاملات</h3>
-    <div id="adminTransactions"></div>
-
-    <div id="adminError" class="admin-error"></div>
-  `;
-
-  $('app')?.appendChild(view);
-
-  $('adminBack').onclick = () => {
-    view.classList.add('hidden');
-    $('homeView')?.classList.remove('hidden');
-  };
-
-  $('adminRefresh').onclick = openAdmin;
-}
-
-// إضافة زر لوحة الإدارة
-function showAdminButton() {
-  if (!isAdmin || $('openAdminBtn')) return;
-
-  const button = document.createElement('button');
-  button.id = 'openAdminBtn';
-  button.className = 'admin-btn primary';
-  button.textContent = 'لوحة الإدارة';
-
-  button.style.cssText =
-    'display:block;width:100%;margin:15px 0;padding:13px;font-family:inherit';
-
-  button.onclick = openAdmin;
-  $('homeView')?.appendChild(button);
-}
-
-function hideAdminButton() {
+function removeAdminButton() {
   $('openAdminBtn')?.remove();
 }
 
-// إنشاء حساب
+// واجهة الإدارة
+function createAdminView() {
+  if ($('adminView')) return;
+
+  const section = document.createElement('section');
+  section.id = 'adminView';
+  section.className = 'hidden';
+
+  section.style.cssText = `
+    padding:16px;
+    color:var(--text,#fff);
+  `;
+
+  section.innerHTML = `
+    <h2>لوحة إدارة RAFIQI BANK</h2>
+    <p>إدارة الأعضاء ومتابعة النشاط</p>
+
+    <button id="adminBack"
+      style="padding:12px;border-radius:10px;margin-bottom:15px">
+      العودة للرئيسية
+    </button>
+
+    <div class="admin-card">
+      <h3>عدد الأعضاء</h3>
+      <strong id="adminCount">0</strong>
+    </div>
+
+    <h3>الأعضاء</h3>
+    <div id="adminUsers">جارٍ التحميل...</div>
+
+    <h3>سجل الدخول</h3>
+    <div id="adminActivity">جارٍ التحميل...</div>
+
+    <h3>المعاملات</h3>
+    <div id="adminTransactions">جارٍ التحميل...</div>
+
+    <p id="adminError" style="color:#ff7777"></p>
+  `;
+
+  $('app')?.appendChild(section);
+
+  $('adminBack').onclick = () => {
+    section.classList.add('hidden');
+    $('homeView')?.classList.remove('hidden');
+  };
+}
+
+// فحص صلاحية المدير
+async function checkAdmin(userId) {
+  const { data, error } = await supabase
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Admin role error:', error);
+    return false;
+  }
+
+  console.log('RAFIQI ADMIN ROLE:', data?.role);
+  return data?.role === 'admin';
+}
+
+// الصفحة الرئيسية
+async function showHome() {
+  const { data: { user }, error } = await supabase.auth.getUser();
+
+  if (error || !user) return;
+
+  currentUser = user;
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('full_name,phone,status')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    notice('تعذر تحميل بيانات الحساب: ' + profileError.message);
+    return;
+  }
+
+  if (profile?.status === 'suspended') {
+    await supabase.auth.signOut();
+    currentUser = null;
+    $('homeView')?.classList.add('hidden');
+    $('authView')?.classList.remove('hidden');
+    message('حسابك موقوف. يرجى التواصل مع الإدارة.', true);
+    return;
+  }
+
+  isAdmin = await checkAdmin(user.id);
+
+  $('authView')?.classList.add('hidden');
+  $('homeView')?.classList.remove('hidden');
+  $('supportView')?.classList.add('hidden');
+  $('adminView')?.classList.add('hidden');
+
+  if ($('profileName')) {
+    $('profileName').textContent =
+      profile?.full_name || 'مرحباً بك';
+  }
+
+  if ($('profilePhone')) {
+    $('profilePhone').textContent =
+      profile?.phone || user.phone || '';
+  }
+
+  if ($('balance')) {
+    $('balance').textContent = '0 MRU';
+  }
+
+  if (isAdmin) {
+    createAdminView();
+    createAdminButton();
+    notice('تم التعرف على حساب المدير بنجاح.');
+  } else {
+    removeAdminButton();
+  }
+
+  console.log('RAFIQI BANK:', {
+    user: user.id,
+    isAdmin
+  });
+}
+
+// فتح لوحة الإدارة
+async function openAdmin() {
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    notice('يرجى تسجيل الدخول.');
+    return;
+  }
+
+  const allowed = await checkAdmin(user.id);
+
+  if (!allowed) {
+    notice('ليس لديك صلاحية المدير.');
+    return;
+  }
+
+  $('homeView')?.classList.add('hidden');
+  $('supportView')?.classList.add('hidden');
+  $('adminView')?.classList.remove('hidden');
+
+  await loadAdminData();
+}
+
+// تحميل بيانات الإدارة
+async function loadAdminData() {
+  const errorBox = $('adminError');
+  errorBox.textContent = '';
+
+  const { data: users, error } = await supabase
+    .from('profiles')
+    .select('id,full_name,phone,email,status,created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    errorBox.textContent = 'خطأ الأعضاء: ' + error.message;
+    return;
+  }
+
+  $('adminCount').textContent = users.length;
+
+  const userBox = $('adminUsers');
+  userBox.replaceChildren();
+
+  users.forEach(user => {
+    const card = document.createElement('div');
+    card.className = 'admin-card';
+    card.style.cssText =
+      'background:var(--panel,#10243c);padding:14px;margin:10px 0;border-radius:12px';
+
+    const name = document.createElement('strong');
+    name.textContent = user.full_name || 'بدون اسم';
+
+    const phone = document.createElement('p');
+    phone.textContent = user.phone || '';
+
+    const status = document.createElement('p');
+    status.textContent =
+      user.status === 'suspended' ? 'الحساب موقوف' : 'الحساب نشط';
+
+    const button = document.createElement('button');
+    button.textContent =
+      user.status === 'suspended' ? 'تفعيل الحساب' : 'إيقاف الحساب';
+
+    button.onclick = async () => {
+      if (user.id === currentUser?.id) {
+        notice('لا يمكنك إيقاف حساب المدير الحالي.');
+        return;
+      }
+
+      const newStatus =
+        user.status === 'suspended' ? 'active' : 'suspended';
+
+      const { error } = await supabase
+        .from('profiles')
+        .update({ status: newStatus })
+        .eq('id', user.id);
+
+      if (error) {
+        notice('تعذر تغيير حالة الحساب: ' + error.message);
+        return;
+      }
+
+      notice('تم تحديث حالة الحساب.');
+      await loadAdminData();
+    };
+
+    card.append(name, phone, status, button);
+    userBox.appendChild(card);
+  });
+
+  // سجل الدخول
+  const { data: activity, error: activityError } = await supabase
+    .from('login_activity')
+    .select('user_id,event_type,created_at')
+    .order('created_at', { ascending: false })
+    .limit(30);
+
+  const activityBox = $('adminActivity');
+  activityBox.replaceChildren();
+
+  if (activityError) {
+    activityBox.textContent = activityError.message;
+  } else if (!activity?.length) {
+    activityBox.textContent = 'لا يوجد نشاط مسجل.';
+  } else {
+    activity.forEach(item => {
+      const p = document.createElement('p');
+      p.textContent =
+        item.event_type + ' — ' +
+        new Date(item.created_at).toLocaleString('ar');
+      activityBox.appendChild(p);
+    });
+  }
+
+  // المعاملات
+  const { data: transactions, error: txError } = await supabase
+    .from('transactions')
+    .select('user_id,transaction_type,amount,status,created_at')
+    .order('created_at', { ascending: false })
+    .limit(30);
+
+  const txBox = $('adminTransactions');
+  txBox.replaceChildren();
+
+  if (txError) {
+    txBox.textContent = txError.message;
+  } else if (!transactions?.length) {
+    txBox.textContent = 'لا توجد معاملات مسجلة.';
+  } else {
+    transactions.forEach(tx => {
+      const p = document.createElement('p');
+      p.textContent =
+        `${tx.transaction_type || 'معاملة'} — ${tx.amount ?? ''} MRU`;
+      txBox.appendChild(p);
+    });
+  }
+}
+
+// التسجيل
+document.querySelectorAll('.tab').forEach(button => {
+  button.onclick = () => tab(button.dataset.tab);
+});
+
 $('registerForm')?.addEventListener('submit', async e => {
   e.preventDefault();
 
@@ -170,54 +374,38 @@ $('registerForm')?.addEventListener('submit', async e => {
     return;
   }
 
-  if (!full_name || !national_id || !password) {
-    message('أكمل جميع البيانات المطلوبة.', true);
-    return;
-  }
+  pendingProfile = { phone, full_name, national_id, email };
 
   const btn = e.submitter;
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'جارٍ إرسال الرمز…';
-  }
-
-  pendingProfile = { phone, full_name, national_id, email };
+  if (btn) btn.disabled = true;
 
   try {
     const { error } = await supabase.auth.signUp({
       phone,
       password,
-      options: {
-        data: { full_name, email }
-      }
+      options: { data: { full_name, email } }
     });
 
     if (error) throw error;
 
     $('registerForm').classList.add('hidden');
     $('otpForm').classList.remove('hidden');
-    message('تم طلب رمز التحقق. افحص رسائل هاتفك.');
+    message('تم طلب رمز التحقق. افحص هاتفك.');
   } catch (err) {
-    message(err.message || 'تعذر إرسال رمز SMS. تحقق من إعداد المزود.', true);
+    message(err.message, true);
   } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = 'إرسال رمز SMS';
-    }
+    if (btn) btn.disabled = false;
   }
 });
 
-// التحقق من رمز الهاتف
+// التحقق من الرمز
 $('otpForm')?.addEventListener('submit', async e => {
   e.preventDefault();
 
   if (!pendingProfile) {
-    message('ابدأ إنشاء الحساب من جديد.', true);
+    message('ابدأ التسجيل من جديد.', true);
     return;
   }
-
-  const btn = e.submitter;
-  if (btn) btn.disabled = true;
 
   try {
     const { data, error } = await supabase.auth.verifyOtp({
@@ -232,10 +420,7 @@ $('otpForm')?.addEventListener('submit', async e => {
       .from('profiles')
       .upsert({
         id: data.user.id,
-        full_name: pendingProfile.full_name,
-        phone: pendingProfile.phone,
-        national_id: pendingProfile.national_id,
-        email: pendingProfile.email,
+        ...pendingProfile,
         status: 'active'
       }, { onConflict: 'id' });
 
@@ -244,9 +429,7 @@ $('otpForm')?.addEventListener('submit', async e => {
     pendingProfile = null;
     await showHome();
   } catch (err) {
-    message(err.message || 'رمز التحقق غير صحيح أو انتهت صلاحيته.', true);
-  } finally {
-    if (btn) btn.disabled = false;
+    message(err.message, true);
   }
 });
 
@@ -260,302 +443,29 @@ $('loginForm')?.addEventListener('submit', async e => {
   if (btn) btn.disabled = true;
 
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { error } = await supabase.auth.signInWithPassword({
       phone: $('loginPhone').value.trim(),
       password: $('loginPassword').value
     });
 
     if (error) throw error;
 
-    if (data.user) {
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (user) {
       await supabase.from('login_activity').insert({
-        user_id: data.user.id,
+        user_id: user.id,
         event_type: 'login'
       });
     }
 
     await showHome();
   } catch (err) {
-    message(err.message || 'تعذر تسجيل الدخول.', true);
+    message(err.message, true);
   } finally {
     if (btn) btn.disabled = false;
   }
 });
-
-// التحقق من الحساب وعرض الصفحة الرئيسية
-async function showHome() {
-  const { data: { user }, error: userError } =
-    await supabase.auth.getUser();
-
-  if (userError || !user) return;
-
-  currentUser = user;
-
-  const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('full_name,phone,email,status')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  if (profileError) {
-    notice('تعذر تحميل بيانات الحساب.');
-    return;
-  }
-
-  if (profile?.status === 'suspended') {
-    await supabase.auth.signOut();
-    currentUser = null;
-    isAdmin = false;
-    hideAdminButton();
-    $('homeView')?.classList.add('hidden');
-    $('supportView')?.classList.add('hidden');
-    $('authView')?.classList.remove('hidden');
-    message('هذا الحساب موقوف. يرجى التواصل مع الإدارة.', true);
-    return;
-  }
-
-  const { data: roleData } = await supabase
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  isAdmin = roleData?.role === 'admin';
-
-  $('authView')?.classList.add('hidden');
-  $('homeView')?.classList.remove('hidden');
-  $('supportView')?.classList.add('hidden');
-  $('adminView')?.classList.add('hidden');
-
-  if ($('profileName')) {
-    $('profileName').textContent =
-      profile?.full_name || user.user_metadata?.full_name || 'مرحباً بك';
-  }
-
-  if ($('profilePhone')) {
-    $('profilePhone').textContent = profile?.phone || user.phone || '';
-  }
-
-  if ($('balance')) $('balance').textContent = '0 MRU';
-
-  if (isAdmin) {
-    createAdminInterface();
-    showAdminButton();
-  } else {
-    hideAdminButton();
-  }
-}
-
-// فتح لوحة الإدارة والتحقق من الصلاحية مجدداً
-async function openAdmin() {
-  const errorBox = $('adminError');
-  if (errorBox) errorBox.textContent = '';
-
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    notice('يرجى تسجيل الدخول أولاً.');
-    return;
-  }
-
-  const { data: roleData, error: roleError } = await supabase
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  if (roleError || roleData?.role !== 'admin') {
-    notice('ليس لديك صلاحية الدخول إلى لوحة الإدارة.');
-    return;
-  }
-
-  isAdmin = true;
-  createAdminInterface();
-
-  $('homeView')?.classList.add('hidden');
-  $('supportView')?.classList.add('hidden');
-  $('adminView')?.classList.remove('hidden');
-
-  await loadAdminData();
-}
-
-// تحميل بيانات لوحة الإدارة
-async function loadAdminData() {
-  const usersBox = $('adminUsers');
-  const activityBox = $('adminActivity');
-  const transactionsBox = $('adminTransactions');
-  const errorBox = $('adminError');
-
-  usersBox.textContent = 'جارٍ تحميل الأعضاء…';
-  activityBox.textContent = 'جارٍ تحميل النشاط…';
-  transactionsBox.textContent = 'جارٍ تحميل المعاملات…';
-
-  const [usersResult, activityResult, transactionsResult] =
-    await Promise.all([
-      supabase
-        .from('profiles')
-        .select('id,full_name,phone,email,status,created_at')
-        .order('created_at', { ascending: false }),
-
-      supabase
-        .from('login_activity')
-        .select('user_id,event_type,created_at')
-        .order('created_at', { ascending: false })
-        .limit(30),
-
-      supabase
-        .from('transactions')
-        .select('user_id,transaction_type,amount,description,status,created_at')
-        .order('created_at', { ascending: false })
-        .limit(30)
-    ]);
-
-  if (usersResult.error) {
-    errorBox.textContent = 'تعذر تحميل الأعضاء: ' + usersResult.error.message;
-    usersBox.textContent = '';
-    return;
-  }
-
-  const users = usersResult.data || [];
-
-  $('adminUsersCount').textContent = users.length;
-  $('adminSuspendedCount').textContent =
-    users.filter(u => u.status === 'suspended').length;
-
-  usersBox.replaceChildren();
-
-  if (!users.length) {
-    usersBox.textContent = 'لا يوجد أعضاء حالياً.';
-  }
-
-  users.forEach(user => {
-    const card = document.createElement('div');
-    card.className = 'admin-card';
-
-    const row = document.createElement('div');
-    row.className = 'admin-user';
-
-    const info = document.createElement('div');
-
-    const name = document.createElement('strong');
-    name.textContent = user.full_name || 'بدون اسم';
-
-    const phone = document.createElement('div');
-    phone.className = 'admin-muted';
-    phone.textContent = user.phone || 'لا يوجد رقم';
-
-    const email = document.createElement('div');
-    email.className = 'admin-muted';
-    email.textContent = user.email || '';
-
-    const status = document.createElement('span');
-    status.className = 'admin-status ' +
-      (user.status === 'suspended' ? 'suspended' : 'active');
-    status.textContent =
-      user.status === 'suspended' ? 'موقوف' : 'نشط';
-
-    info.append(name, phone, email, status);
-
-    const action = document.createElement('button');
-    action.className = 'admin-btn';
-    action.textContent =
-      user.status === 'suspended' ? 'تفعيل الحساب' : 'إيقاف الحساب';
-
-    action.onclick = () => changeUserStatus(
-      user.id,
-      user.status === 'suspended' ? 'active' : 'suspended'
-    );
-
-    row.append(info, action);
-    card.appendChild(row);
-    usersBox.appendChild(card);
-  });
-
-  // سجل النشاط
-  activityBox.replaceChildren();
-
-  if (activityResult.error) {
-    activityBox.textContent = 'تعذر تحميل سجل النشاط.';
-  } else if (!activityResult.data?.length) {
-    activityBox.textContent = 'لا توجد أنشطة مسجلة.';
-  } else {
-    const names = new Map(users.map(u => [u.id, u.full_name || u.phone || u.id]));
-
-    activityResult.data.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'admin-card';
-
-      const title = document.createElement('strong');
-      title.textContent = names.get(item.user_id) || 'عضو';
-
-      const detail = document.createElement('div');
-      detail.className = 'admin-muted';
-      detail.textContent =
-        (item.event_type || 'نشاط') + ' — ' +
-        (item.created_at ? new Date(item.created_at).toLocaleString('ar') : '');
-
-      card.append(title, detail);
-      activityBox.appendChild(card);
-    });
-  }
-
-  // سجل المعاملات
-  transactionsBox.replaceChildren();
-
-  if (transactionsResult.error) {
-    transactionsBox.textContent = 'تعذر تحميل سجل المعاملات.';
-  } else if (!transactionsResult.data?.length) {
-    transactionsBox.textContent = 'لا توجد معاملات مسجلة.';
-  } else {
-    const names = new Map(users.map(u => [u.id, u.full_name || u.phone || u.id]));
-
-    transactionsResult.data.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'admin-card';
-
-      const title = document.createElement('strong');
-      title.textContent = names.get(item.user_id) || 'عضو';
-
-      const detail = document.createElement('div');
-      detail.className = 'admin-muted';
-      detail.textContent =
-        `${item.transaction_type || 'معاملة'} — ${item.amount ?? ''} MRU`;
-
-      const description = document.createElement('div');
-      description.className = 'admin-muted';
-      description.textContent = item.description || item.status || '';
-
-      card.append(title, detail, description);
-      transactionsBox.appendChild(card);
-    });
-  }
-}
-
-// تغيير حالة عضو
-async function changeUserStatus(userId, newStatus) {
-  if (!isAdmin) {
-    notice('ليس لديك صلاحية.');
-    return;
-  }
-
-  if (userId === currentUser?.id && newStatus === 'suspended') {
-    notice('لا يمكنك إيقاف حساب المدير الذي تستخدمه حالياً.');
-    return;
-  }
-
-  const { error } = await supabase
-    .from('profiles')
-    .update({ status: newStatus })
-    .eq('id', userId);
-
-  if (error) {
-    notice('تعذر تغيير الحالة: ' + error.message);
-    return;
-  }
-
-  notice(newStatus === 'active' ? 'تم تفعيل الحساب.' : 'تم إيقاف الحساب.');
-  await loadAdminData();
-}
 
 // تسجيل الخروج
 $('logoutBtn')?.addEventListener('click', async () => {
@@ -563,11 +473,11 @@ $('logoutBtn')?.addEventListener('click', async () => {
 
   currentUser = null;
   isAdmin = false;
-  hideAdminButton();
 
-  $('homeView')?.classList.add('hidden');
+  removeAdminButton();
+
   $('adminView')?.classList.add('hidden');
-  $('supportView')?.classList.add('hidden');
+  $('homeView')?.classList.add('hidden');
   $('authView')?.classList.remove('hidden');
 
   tab('login');
@@ -578,34 +488,17 @@ $('navHome')?.addEventListener('click', () => {
   $('adminView')?.classList.add('hidden');
   $('supportView')?.classList.add('hidden');
   $('homeView')?.classList.remove('hidden');
-  $('navHome').classList.add('nav-active');
-  $('navSupport')?.classList.remove('nav-active');
 });
-
-function support() {
-  $('homeView')?.classList.add('hidden');
-  $('adminView')?.classList.add('hidden');
-  $('authView')?.classList.add('hidden');
-  $('supportView')?.classList.remove('hidden');
-
-  $('navSupport')?.classList.add('nav-active');
-  $('navHome')?.classList.remove('nav-active');
-}
 
 $('navSupport')?.addEventListener('click', () => {
-  if ($('authView')?.classList.contains('hidden')) {
-    support();
-  } else {
-    notice('سجّل الدخول أولاً للوصول إلى الدعم.');
-  }
-});
-
-$('helpTop')?.addEventListener('click', () => {
   if (!$('authView')?.classList.contains('hidden')) {
-    notice('للمساعدة: +222 48 43 60 80');
-  } else {
-    support();
+    notice('سجّل الدخول أولاً.');
+    return;
   }
+
+  $('homeView')?.classList.add('hidden');
+  $('adminView')?.classList.add('hidden');
+  $('supportView')?.classList.remove('hidden');
 });
 
 $('backHome')?.addEventListener('click', () => {
@@ -613,17 +506,16 @@ $('backHome')?.addEventListener('click', () => {
   $('homeView')?.classList.remove('hidden');
 });
 
-// الخدمات التجريبية
-document.querySelectorAll('.service').forEach(button => {
-  button.onclick = () => {
-    notice(
-      button.dataset.service +
-      ' — خدمة تجريبية، غير متاحة للمعاملات المالية الحقيقية حالياً.'
-    );
-  };
+$('helpTop')?.addEventListener('click', () => {
+  notice('للمساعدة: +222 48 43 60 80');
 });
 
-// استعادة الجلسة عند فتح التطبيق
+document.querySelectorAll('.service').forEach(button => {
+  button.onclick = () =>
+    notice(button.dataset.service + ' — خدمة تجريبية فقط.');
+});
+
+// استعادة الجلسة
 supabase.auth.getSession().then(({ data, error }) => {
   if (!error && data.session) showHome();
 });
