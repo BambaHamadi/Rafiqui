@@ -63,3 +63,15 @@
   <div id="notice" class="notice" role="status"></div>
   <script type="module" src="app.js"></script>
 </body></html>
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    const splash = document.getElementById('splash');
+    if (splash) {
+      splash.style.display = 'none';
+    }
+  }, 2500);
+});
+</script>
+
