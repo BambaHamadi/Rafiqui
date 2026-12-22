@@ -1,6 +1,4 @@
-
 import { supabase } from './supabase.js';
-
 /* RAFIQI BANK - التطبيق التجريبي */
 
 const $ = id => document.getElementById(id);
