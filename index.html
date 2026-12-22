@@ -8,9 +8,80 @@
   <meta name="description" content="RAFIQI BANK - محفظتك الرقمية التجريبية">
 
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 
   <title>RAFIQI BANK</title>
+
+  <style>
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #071426;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #splashPhoto {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      background: #071426;
+      transition: opacity .7s ease;
+    }
+
+    #splash .splash-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(3,15,28,.95),
+        rgba(3,15,28,.08)
+      );
+    }
+
+    #splash .splash-brand {
+      position: absolute;
+      z-index: 2;
+      bottom: 9%;
+      width: 100%;
+      text-align: center;
+      color: white;
+    }
+
+    #loadingPhase {
+      margin-top: 25px;
+    }
+
+    #loadingPhase .loader {
+      display: block;
+      width: 35px;
+      height: 35px;
+      margin: 15px auto;
+      border: 3px solid #ffffff40;
+      border-top-color: #d9b66b;
+      border-radius: 50%;
+      animation: bankSpin .8s linear infinite;
+    }
+
+    #loadingPhase p {
+      color: white;
+      font-weight: bold;
+    }
+
+    #loadingPhase small {
+      color: #d9b66b;
+    }
+
+    @keyframes bankSpin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 
 <body>
@@ -19,15 +90,12 @@
   <main id="splash" class="splash" aria-label="RAFIQI BANK">
 
     <img
+      id="splashPhoto"
       class="splash-photo"
-      src="rafiqi-portrait.png"
+      src="./rafiqi-portrait.png"
       alt="الصورة الأصلية لصاحب التطبيق"
-      onerror="this.style.display='none';document.querySelector('.photo-fallback').hidden=false"
+      onerror="this.style.display='none'"
     >
-
-    <div class="photo-fallback" hidden>
-      <div class="brand-mark">R</div>
-    </div>
 
     <div class="splash-shade"></div>
 
@@ -35,7 +103,12 @@
       <div class="brand-mark small">R</div>
       <strong>RAFIQI BANK</strong>
       <span>رفيقي بنك</span>
-      <i class="loader"></i>
+
+      <div id="loadingPhase" hidden>
+        <i class="loader"></i>
+        <p>جاري تحميل التطبيق...</p>
+        <small>مرحباً بك في رفيقي بنك</small>
+      </div>
     </div>
 
   </main>
@@ -164,7 +237,7 @@
 
       </form>
 
-      <!-- التحقق من الهاتف -->
+      <!-- التحقق -->
       <form id="otpForm" class="form hidden">
 
         <h2>تأكيد رقم الهاتف</h2>
@@ -323,26 +396,36 @@
   <div id="notice" class="notice" role="status"></div>
 
   <!-- تشغيل التطبيق -->
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=6"></script>
 
-  <!-- إظهار التطبيق بعد شاشة البداية -->
+  <!-- شاشة البداية والتحميل -->
   <script>
     window.addEventListener('load', function () {
 
+      const splash = document.getElementById('splash');
+      const photo = document.getElementById('splashPhoto');
+      const loading = document.getElementById('loadingPhase');
+      const app = document.getElementById('app');
+
+      // عرض الصورة 3 ثوانٍ
       setTimeout(function () {
 
-        const splash = document.getElementById('splash');
-        const app = document.getElementById('app');
+        photo.style.opacity = '0';
 
-        if (app) {
-          app.classList.remove('hidden');
-        }
+        setTimeout(function () {
+          photo.style.display = 'none';
+          loading.hidden = false;
+        }, 700);
 
-        if (splash) {
+        // إظهار التطبيق بعد التحميل
+        setTimeout(function () {
+
           splash.style.display = 'none';
-        }
+          app.classList.remove('hidden');
 
-      }, 2500);
+        }, 2200);
+
+      }, 3000);
 
     });
   </script>
