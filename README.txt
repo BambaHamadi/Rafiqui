@@ -5,11 +5,11 @@ RAFIQI BANK - نسخة تجريبية PWA
 - app.js: تسجيل الهاتف/SMS والدخول ولوحة الخدمات.
 - supabase.js: رابط المشروع والمفتاح العام.
 - style.css: التصميم.
-- sw.js و manifest.webmanifest: دعم التثبيت والتخزين المؤقت لبعض الواجهة.
+- sw.js و manifest.webmanifest: دعم التثبيت والتخزين المؤقت لالواجهة والصورة الأصلية.
 - setup.sql: إضافة حقول الملف الشخصي وسياسات RLS.
 
 قبل النشر:
-1) ضع صورتك الأصلية في نفس المجلد باسم rafiqi-portrait.png. الصورة تعرض بـ object-fit: contain ولا يتم قصها أو تعديلها.
+1) صورة rafiqi-portrait.png الأصلية مرفقة داخل الحزمة بجانب index.html، وتظهر كاملة باستخدام object-fit: contain دون قص أو تعديل. ارفعها مع بقية الملفات إلى GitHub/Vercel، مع مراعاة تطابق الأحرف والشرطة في الاسم.
 2) في Supabase > Authentication > Sign In / Providers فعّل Phone.
 3) اربط مزود SMS مدعوماً وأدخل بياناته في إعدادات Supabase. قد تكون رسائل SMS مدفوعة.
 4) في Authentication > URL Configuration أضف رابط موقعك النهائي إلى Site URL و Redirect URLs.
