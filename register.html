@@ -1,71 +1,28 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff"><title>إنشاء حساب | RAFIQI BANK</title>
-<link rel="stylesheet" href="./rafiqi.css">
-</head>
-<body><main class="page">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>إنشاء حساب | RAFIQI BANK</title><link rel="stylesheet" href="./rafiqi.css"></head><body><main class="page">
 <header class="brand"><div class="logo"><div class="logo-mark">R</div><div class="logo-words"><b>RAFIQI</b><span>BANK</span></div></div><div class="logo-caption">YOUR TRUST • YOUR BANK</div></header>
-<section class="hero"><img src="./rafiqi-portrait.png" alt="صورة صاحب تطبيق رفيقي بنك"><div class="hero-copy"><strong>ابدأ رحلتك المصرفية معنا</strong><span>حسابك الرقمي بخطوات بسيطة</span></div></section>
-<section class="content">
-<h1>إنشاء حساب جديد</h1><p class="sub">العملة الأساسية: الأوقية الموريتانية (MRU)</p>
-<section id="step1">
-<div class="field"><label for="phone">1. رقم الهاتف الموريتاني</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="مثال: 22123456 أو +22222123456"></div>
-<div class="field"><label for="channel">طريقة استلام رمز التحقق</label><select id="channel"><option value="sms">SMS (رسالة نصية)</option><option value="whatsapp">WhatsApp (واتساب — يتطلب إعداده)</option></select></div>
-<button class="primary" id="sendOtpBtn" type="button">إرسال رمز التحقق</button>
-</section>
-<section id="step2" class="hidden">
-<div class="field"><label for="otp">رمز التحقق (6 أرقام)</label><input id="otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>
-<div class="field"><label for="fullName">الاسم الكامل</label><input id="fullName" type="text" autocomplete="name" placeholder="الاسم كما في الوثيقة"></div>
-<div class="field"><label for="password">2. كلمة مرور قوية</label><input id="password" type="password" autocomplete="new-password" placeholder="10 أحرف على الأقل"></div>
-<ul class="rules" id="pwRules"><li id="rLen">• 10 أحرف على الأقل</li><li id="rCase">• حرف كبير وحرف صغير</li><li id="rSym">• رقم واحد على الأقل ورمز خاص</li><li id="rDup">• لا يوجد أي رقم مكرر (0–9)</li></ul>
-<div class="row"><button id="backBtn" type="button" class="primary" style="background:#e8edf3;color:#344256">تغيير الرقم</button><button id="registerBtn" type="button" class="primary">إنشاء الحساب</button></div>
-</section>
-<div id="statusMsg" class="msg" role="alert"></div><a class="text-link" href="./login.html">لديك حساب بالفعل؟ تسجيل الدخول</a>
-<div class="security"><i></i> حماية بيانات الحساب • MRU</div>
-</section><footer class="footer">© RAFIQI BANK — جميع الحقوق محفوظة</footer></main>
+<section class="hero"><img src="./rafiqi-portrait.png" alt="صورة رفيقي بنك"><div class="hero-copy"><strong>ابدأ رحلتك المصرفية معنا</strong><span>حسابك الرقمي بخطوات بسيطة</span></div></section>
+<section class="content"><h1>إنشاء حساب جديد</h1><p class="sub">العملة الأساسية: الأوقية الموريتانية (MRU)</p>
+<div class="field"><label for="fullName">الاسم الكامل</label><input id="fullName" autocomplete="name" placeholder="أدخل اسمك الكامل"></div>
+<div class="field"><label for="phone">رقم الهاتف الموريتاني</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="مثال: 22123456"></div>
+<div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"></div>
+<div class="field"><label for="password">كلمة المرور (10 أحرف على الأقل)</label><input id="password" type="password" autocomplete="new-password" placeholder="أنشئ كلمة مرور قوية"></div>
+<div class="field"><label for="confirmPassword">تأكيد كلمة المرور</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور"></div>
+<button class="primary" id="registerBtn" type="button">إنشاء الحساب وإرسال رسالة التحقق</button>
+<div id="statusMsg" class="msg" role="status" aria-live="polite"></div><a class="text-link" href="./login.html">لديك حساب بالفعل؟ تسجيل الدخول</a><div class="security"><i></i> تحقق البريد الإلكتروني • MRU</div></section><footer class="footer">© RAFIQI BANK — نسخة تجريبية</footer></main>
 <script type="module">
-import { supabase, normalizeMauritaniaPhone, friendlyError } from "./supabase-client.js";
-const $ = id => document.getElementById(id);
-let currentPhone="", currentChannel="sms";
-function showMsg(text,type="error"){const box=$("statusMsg");box.textContent=text;box.className=`msg ${type}`;}
-function checkPassword(pw){
- const lenOk=pw.length>=10, caseOk=/[a-z]/.test(pw)&&/[A-Z]/.test(pw), symOk=/\d/.test(pw)&&/[^A-Za-z0-9]/.test(pw);
- const digits=[...pw].filter(c=>/\d/.test(c)); const noDupOk=digits.length>0&&new Set(digits).size===digits.length;
- $("rLen").className=lenOk?"ok":"bad"; $("rCase").className=caseOk?"ok":"bad"; $("rSym").className=symOk?"ok":"bad"; $("rDup").className=noDupOk?"ok":"bad";
- $("rDup").textContent=noDupOk?"• لا يوجد أي رقم مكرر (0–9)":"• يجب وجود أرقام دون تكرار";
- return lenOk&&caseOk&&symOk&&noDupOk;
-}
-$("password").addEventListener("input",e=>checkPassword(e.target.value));
-$("backBtn").addEventListener("click",()=>{$("step2").classList.add("hidden");$("step1").classList.remove("hidden");$("statusMsg").className="msg";});
-$("sendOtpBtn").addEventListener("click",async()=>{
- const btn=$("sendOtpBtn");
- try{
-  btn.disabled=true; currentPhone=normalizeMauritaniaPhone($("phone").value); currentChannel=$("channel").value;
-  const {error}=await supabase.auth.signInWithOtp({phone:currentPhone, options:{channel:currentChannel, shouldCreateUser:true}});
-  if(error) throw error;
-  $("step1").classList.add("hidden"); $("step2").classList.remove("hidden");
-  showMsg(`تم طلب رمز التحقق للرقم ${currentPhone}. أدخل الرمز الذي يصلك لإكمال التسجيل.`,"success");
- }catch(error){showMsg(friendlyError(error));}finally{btn.disabled=false;}
-});
-$("registerBtn").addEventListener("click",async()=>{
- const btn=$("registerBtn");
- try{
-  btn.disabled=true;
-  const otp=$("otp").value.trim(), fullName=$("fullName").value.trim(), password=$("password").value;
-  if(!/^\d{6}$/.test(otp)) throw new Error("أدخل رمز التحقق المكوّن من 6 أرقام.");
-  if(fullName.length<3) throw new Error("أدخل الاسم الكامل (3 أحرف على الأقل).");
-  if(!checkPassword(password)) throw new Error("كلمة المرور لا تستوفي الشروط الظاهرة.");
-  // Supabase يستخدم type=sms للتحقق من OTP المرسل للهاتف، حتى عند استخدام قناة WhatsApp.
-  const {error:otpError}=await supabase.auth.verifyOtp({phone:currentPhone, token:otp, type:"sms"});
-  if(otpError) throw otpError;
-  // لا توجد حاجة إلى RPC غير موجودة. نحفظ الاسم في بيانات مستخدم Auth ونعيّن كلمة المرور.
-  const {data,error}=await supabase.auth.updateUser({password, data:{full_name:fullName}});
-  if(error) throw error;
-  if(!data?.user) throw new Error("تم التحقق لكن تعذّر إكمال إنشاء الحساب. حاول تسجيل الدخول أو تواصل مع الدعم.");
-  showMsg("تم إنشاء الحساب وتأكيد رقم الهاتف بنجاح. يمكنك الآن تسجيل الدخول.","success");
-  setTimeout(()=>location.replace("./dashboard.html"),1200);
- }catch(error){showMsg(friendlyError(error));}finally{btn.disabled=false;}
-});
+import { supabase, normalizeMauritaniaPhone, friendlyError } from './supabase-client.js';
+const $=id=>document.getElementById(id);
+function message(t,type='error'){const el=$('statusMsg');el.textContent=t;el.className='msg '+type;}
+$('registerBtn').addEventListener('click',async()=>{const btn=$('registerBtn');try{btn.disabled=true;
+ const fullName=$('fullName').value.trim(), phone=normalizeMauritaniaPhone($('phone').value), email=$('email').value.trim().toLowerCase(), password=$('password').value, confirm=$('confirmPassword').value;
+ if(fullName.length<3)throw new Error('أدخل الاسم الكامل (3 أحرف على الأقل).');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('أدخل بريداً إلكترونياً صحيحاً.');
+ if(password.length<10)throw new Error('كلمة المرور يجب أن تكون 10 أحرف على الأقل.');
+ if(password!==confirm)throw new Error('كلمتا المرور غير متطابقتين.');
+ const redirectTo=new URL('./dashboard.html',location.href).href;
+ const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:redirectTo,data:{full_name:fullName,phone}}});
+ if(error)throw error;
+ if(data.session){message('تم إنشاء الحساب وتسجيل الدخول. جارٍ فتح لوحة التحكم...','success');setTimeout(()=>location.replace('./dashboard.html'),900);}
+ else message('تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط رابط التأكيد، ثم ارجع إلى الموقع وسجّل الدخول. إذا لم تجد الرسالة فتحقق من البريد غير الهام.','success');
+ }catch(e){message(friendlyError(e));}finally{btn.disabled=false;}});
 </script></body></html>
