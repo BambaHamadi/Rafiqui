@@ -1,1 +1,65 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=./login.html"><title>RAFIQI BANK</title></head><body><p>جارٍ فتح <a href="./login.html">رفيقي بنك</a>…</p><script>location.replace('./login.html');</script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071426"><meta name="description" content="RAFIQI BANK - محفظتك الرقمية التجريبية">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+  <title>RAFIQI BANK</title>
+</head>
+<body>
+  <main id="splash" class="splash" aria-label="RAFIQI BANK">
+    <!-- ضع صورتك الأصلية باسم rafiqi-portrait.png بجانب هذا الملف. لا يتم قصها أو تعديلها. -->
+    <img class="splash-photo" src="rafiqi-portrait.png" alt="الصورة الأصلية لصاحب التطبيق" onerror="this.style.display='none';document.querySelector('.photo-fallback').hidden=false">
+    <div class="photo-fallback" hidden><div class="brand-mark">R</div></div>
+    <div class="splash-shade"></div><div class="splash-brand"><div class="brand-mark small">R</div><strong>RAFIQI BANK</strong><span>رفيقي بنك</span><i class="loader"></i></div>
+  </main>
+  <main id="app" class="app hidden">
+    <header class="topbar"><div><span class="eyebrow">مرحباً بك في</span><h1>RAFIQI <b>BANK</b></h1></div><button id="helpTop" class="icon-btn" aria-label="المساعدة">؟</button></header>
+    <section id="authView" class="panel auth-panel">
+      <div class="tabs"><button class="tab active" data-tab="login">تسجيل الدخول</button><button class="tab" data-tab="register">إنشاء حساب</button></div>
+      <form id="loginForm" class="form">
+        <h2>مرحباً بعودتك</h2><p class="muted">سجّل الدخول باستخدام رقم هاتفك</p>
+        <label>رقم الهاتف<input id="loginPhone" type="tel" placeholder="+222XXXXXXXX" autocomplete="tel" required></label>
+        <label>كلمة المرور<input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password" required minlength="6"></label>
+        <button class="primary" type="submit">تسجيل الدخول</button>
+      </form>
+      <form id="registerForm" class="form hidden">
+        <h2>إنشاء حساب جديد</h2><p class="muted">أدخل بياناتك لإرسال رمز التحقق إلى هاتفك</p>
+        <label>رقم الهاتف<input id="regPhone" type="tel" placeholder="+222XXXXXXXX" autocomplete="tel" required></label>
+        <label>الاسم الكامل<input id="fullName" type="text" placeholder="الاسم كما في الوثائق" autocomplete="name" required></label>
+        <label>الرقم الوطني<input id="nationalId" type="text" placeholder="أدخل الرقم الوطني" required></label>
+        <label>إنشاء كلمة مرور<input id="regPassword" type="password" placeholder="6 أحرف على الأقل" autocomplete="new-password" required minlength="6"></label>
+        <label>البريد الإلكتروني<input id="regEmail" type="email" placeholder="name@example.com" autocomplete="email" required></label>
+        <button class="primary" type="submit">إرسال رمز SMS</button>
+        <p class="tiny muted">بياناتك الشخصية سرية ولا تظهر للمستخدمين الآخرين.</p>
+      </form>
+      <form id="otpForm" class="form hidden">
+        <h2>تأكيد رقم الهاتف</h2><p class="muted">أدخل رمز SMS المرسل إلى هاتفك</p>
+        <label>رمز التحقق<input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="رمز التحقق" required></label>
+        <button class="primary" type="submit">تأكيد وإنشاء الحساب</button>
+        <button id="backToRegister" class="secondary" type="button">رجوع</button>
+      </form>
+      <p id="authMessage" class="message" role="status"></p>
+    </section>
+    <section id="homeView" class="hidden">
+      <div class="balance-card"><div class="balance-head"><span>رصيد المحفظة التجريبي</span><span class="demo-tag">نسخة تجريبية</span></div><strong id="balance">— MRU</strong><div class="wallet-no">محفظة RAFIQI BANK</div></div>
+      <div class="section-head"><h2>الخدمات المصرفية</h2><span class="muted">اختر الخدمة</span></div>
+      <div class="services">
+        <button class="service" data-service="تحويل الأموال"><i>⇄</i><span>تحويل الأموال</span></button>
+        <button class="service" data-service="إيداع الأموال"><i>＋</i><span>إيداع الأموال</span></button>
+        <button class="service" data-service="سحب الأموال"><i>↗</i><span>سحب الأموال</span></button>
+        <button class="service" data-service="تعبئة الرصيد"><i>▣</i><span>تعبئة الرصيد</span></button>
+        <button class="service" data-service="دفع الفواتير"><i>▤</i><span>دفع الفواتير</span></button>
+        <button class="service" data-service="الدفع للتجار"><i>⌂</i><span>الدفع للتجار</span></button>
+        <button class="service" data-service="الدفع QR"><i>▦</i><span>الدفع QR</span></button>
+        <button class="service" data-service="طلب الأموال"><i>⇩</i><span>طلب الأموال</span></button>
+        <button class="service" data-service="سجل العمليات"><i>◷</i><span>سجل العمليات</span></button>
+      </div>
+      <div class="panel profile-panel"><h2>حسابي</h2><p id="profileName">—</p><p id="profilePhone" class="muted"></p><button id="logoutBtn" class="secondary">تسجيل الخروج</button></div>
+    </section>
+    <section id="supportView" class="panel hidden"><button id="backHome" class="back">← العودة</button><h2>الشكاوى والاستفسارات</h2><p class="muted">يسعدنا مساعدتك. يمكنك التواصل معنا عبر واتساب.</p><a class="whatsapp" href="https://wa.me/22248436080" target="_blank" rel="noopener">تواصل معنا عبر واتساب <b>+222 48 43 60 80</b></a><p class="tiny muted">لا ترسل كلمة المرور أو رمز التحقق أو الرقم الوطني عبر واتساب.</p></section>
+    <nav class="bottom-nav"><button id="navHome" class="nav-active">⌂<span>الرئيسية</span></button><button id="navSupport">♡<span>الدعم</span></button></nav>
+  </main>
+  <div id="notice" class="notice" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body></html>
