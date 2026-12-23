@@ -2,7 +2,7 @@
 // يتيح تثبيت التطبيق على الشاشة الرئيسية، ويحفظ ملفات الواجهة لتعمل بسرعة.
 // الاستجابة من الشبكة أولاً، والنسخة المحفوظة عند انقطاع الإنترنت.
 
-const CACHE = 'rafiqi-v2';
+const CACHE = 'rafiqi-v3';
 
 const ASSETS = [
   './',
@@ -17,9 +17,10 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', event => {
+  // كل ملف يُحفظ على حدة، فإذا فشل ملف واحد لا تفشل بقية الملفات ولا يفشل التثبيت
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS))
+      .then(cache => Promise.allSettled(ASSETS.map(url => cache.add(url))))
       .then(() => self.skipWaiting())
   );
 });
