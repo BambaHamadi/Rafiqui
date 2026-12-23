@@ -729,3 +729,14 @@ button {
     padding-top: 35px;
   }
 }
+/* إصلاح بقاء شاشة البداية */
+#splash.hidden {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+#app.hidden {
+  display: none !important;
+}
