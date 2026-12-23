@@ -7,10 +7,12 @@
   <meta name="description" content="RAFIQI BANK - محفظتك الرقمية التجريبية">
 
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=10">
 
   <title>RAFIQI BANK</title>
 </head>
@@ -24,13 +26,13 @@
       id="splashPhoto"
       class="splash-photo"
       src="./rafiqi-portrait.png"
-      alt="الصورة الأصلية لصاحب التطبيق"
+      alt=""
     >
 
     <div class="splash-shade"></div>
 
     <div class="splash-brand">
-      <div class="brand-mark small">R</div>
+      <img class="brand-logo" src="logo.png" alt="شعار RAFIQI BANK">
       <strong>RAFIQI BANK</strong>
       <span>رفيقي بنك</span>
 
@@ -39,6 +41,12 @@
         <p>جاري تحميل التطبيق...</p>
         <small>مرحباً بك في رفيقي بنك</small>
       </div>
+    </div>
+
+    <div class="flag-stripes" aria-hidden="true">
+      <span class="stripe-red"></span>
+      <span class="stripe-green"></span>
+      <span class="stripe-red"></span>
     </div>
 
   </div>
@@ -57,18 +65,15 @@
     <!-- تسجيل الدخول وإنشاء الحساب -->
     <section id="authView" class="panel auth-panel">
 
-      <div class="tabs">
-        <button class="tab active" data-tab="login">تسجيل الدخول</button>
-        <button class="tab" data-tab="register">إنشاء حساب</button>
-      </div>
+      <!-- تسجيل الدخول -->
+      <form id="loginForm" class="form auth-form">
 
-      <form id="loginForm" class="form">
+        <div class="auth-logo">
+          <img src="logo.png" alt="شعار RAFIQI BANK">
+        </div>
 
-        <h2>مرحباً بعودتك</h2>
-        <p class="muted">سجّل الدخول بالبريد الإلكتروني أو رقم الهاتف</p>
-
-        <label>
-          البريد الإلكتروني أو رقم الهاتف
+        <label class="field">
+          <span>اسم المستخدم أو رقم الهاتف</span>
           <input
             id="loginPhone"
             type="text"
@@ -78,31 +83,36 @@
           >
         </label>
 
-        <label>
-          كلمة المرور
+        <label class="field">
+          <span>الرقم السري</span>
           <input
             id="loginPassword"
             type="password"
-            placeholder="كلمة المرور"
             autocomplete="current-password"
             required
           >
         </label>
 
-        <button class="primary" type="submit">
-          تسجيل الدخول
-        </button>
+        <button id="forgotPassword" class="link-btn" type="button">نسيت الرقم السري؟</button>
+
+        <button class="link-btn strong" type="button" data-tab="register">مستخدم جديد؟ سجل الآن!</button>
+
+        <button class="primary big" type="submit">تسجيل الدخول</button>
 
       </form>
 
       <!-- إنشاء حساب -->
-      <form id="registerForm" class="form hidden">
+      <form id="registerForm" class="form auth-form hidden">
+
+        <div class="auth-logo">
+          <img src="logo.png" alt="شعار RAFIQI BANK">
+        </div>
 
         <h2>إنشاء حساب جديد</h2>
         <p class="muted">أدخل بياناتك لإرسال رمز التحقق إلى هاتفك</p>
 
-        <label>
-          رقم الهاتف
+        <label class="field">
+          <span>رقم الهاتف</span>
           <input
             id="regPhone"
             type="tel"
@@ -113,8 +123,8 @@
           >
         </label>
 
-        <label>
-          الاسم الكامل
+        <label class="field">
+          <span>الاسم الكامل</span>
           <input
             id="fullName"
             type="text"
@@ -124,8 +134,8 @@
           >
         </label>
 
-        <label>
-          الرقم الوطني
+        <label class="field">
+          <span>الرقم الوطني</span>
           <input
             id="nationalId"
             type="text"
@@ -136,8 +146,8 @@
           >
         </label>
 
-        <label>
-          إنشاء كلمة مرور
+        <label class="field">
+          <span>إنشاء كلمة مرور</span>
           <input
             id="regPassword"
             type="password"
@@ -148,8 +158,8 @@
           >
         </label>
 
-        <label>
-          البريد الإلكتروني
+        <label class="field">
+          <span>البريد الإلكتروني</span>
           <input
             id="regEmail"
             type="email"
@@ -159,24 +169,28 @@
           >
         </label>
 
-        <button class="primary" type="submit">
-          إرسال رمز SMS
-        </button>
-
         <p class="tiny muted">
           نسخة تجريبية: لا تُدخل كلمات مرور أو أرقاماً وطنية حقيقية.
         </p>
 
+        <button class="primary big" type="submit">إرسال رمز SMS</button>
+
+        <button class="link-btn strong" type="button" data-tab="login">لديك حساب؟ سجل الدخول</button>
+
       </form>
 
       <!-- التحقق -->
-      <form id="otpForm" class="form hidden">
+      <form id="otpForm" class="form auth-form hidden">
+
+        <div class="auth-logo">
+          <img src="logo.png" alt="شعار RAFIQI BANK">
+        </div>
 
         <h2>تأكيد رقم الهاتف</h2>
         <p class="muted">أدخل رمز SMS المرسل إلى هاتفك</p>
 
-        <label>
-          رمز التحقق
+        <label class="field">
+          <span>رمز التحقق</span>
           <input
             id="otpCode"
             inputmode="numeric"
@@ -188,13 +202,9 @@
           >
         </label>
 
-        <button class="primary" type="submit">
-          تأكيد وإنشاء الحساب
-        </button>
+        <button class="primary big" type="submit">تأكيد وإنشاء الحساب</button>
 
-        <button id="backToRegister" class="secondary" type="button">
-          رجوع
-        </button>
+        <button id="backToRegister" class="link-btn strong" type="button">رجوع</button>
 
       </form>
 
@@ -342,7 +352,7 @@
   <div id="notice" class="notice" role="status" aria-live="polite"></div>
 
   <!-- تشغيل التطبيق -->
-  <script type="module" src="./app.js?v=11"></script>
+  <script type="module" src="./app.js?v=12"></script>
 
 </body>
 </html>
