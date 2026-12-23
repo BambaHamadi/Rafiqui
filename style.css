@@ -92,6 +92,12 @@ button:focus-visible {
   box-shadow: 0 0 35px #ffc40044;
 }
 
+.brand-logo {
+  width: 120px;
+  height: auto;
+  margin-bottom: 4px;
+}
+
 .brand-mark.small {
   width: 36px;
   height: 36px;
@@ -429,4 +435,148 @@ button:focus-visible {
 .admin-mode > .services,
 .admin-mode > .profile-panel {
   display: none !important;
+}
+
+/* ===== شاشة البداية: خلفية كاملة + شريط ألوان العلم ===== */
+
+.splash-shade {
+  background: linear-gradient(
+    to top,
+    rgba(0, 61, 31, .96) 0%,
+    rgba(0, 61, 31, .72) 45%,
+    rgba(0, 61, 31, .35) 100%
+  );
+}
+
+.splash-brand strong {
+  color: #fff;
+}
+
+.flag-stripes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  display: grid;
+  grid-template-rows: 1fr 2fr 1fr;
+  z-index: 3;
+}
+
+.stripe-red { background: var(--red); }
+.stripe-green { background: var(--green); }
+
+/* ===== شاشة الدخول: بيضاء بسيطة كالتصميم المرجعي ===== */
+
+body.auth-mode {
+  background: #ffffff;
+  color: #111;
+}
+
+body.auth-mode .app {
+  padding: 0;
+  max-width: 520px;
+}
+
+body.auth-mode .topbar,
+body.auth-mode .bottom-nav {
+  display: none;
+}
+
+body.auth-mode .auth-panel {
+  background: #ffffff;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+.auth-form {
+  min-height: 100vh;
+  padding: 24px 24px 0;
+  gap: 20px;
+  align-content: start;
+}
+
+.auth-logo {
+  display: flex;
+  justify-content: center;
+  margin: 28px 0 12px;
+}
+
+.auth-logo img {
+  width: 230px;
+  height: auto;
+}
+
+.auth-form h2 {
+  color: #111;
+  font-size: 22px;
+  text-align: center;
+}
+
+body.auth-mode .auth-form .muted {
+  color: #555;
+  text-align: center;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.field span {
+  color: #222;
+  font-weight: 700;
+}
+
+.field input {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid #111;
+  border-radius: 0;
+  color: #111;
+  padding: 10px 2px;
+  font-size: 17px;
+}
+
+.field input::placeholder {
+  color: #999;
+}
+
+.field input:focus {
+  border-bottom-color: var(--green);
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  color: #222;
+  text-decoration: underline;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.link-btn.strong {
+  font-weight: 700;
+  color: var(--green);
+}
+
+body.auth-mode .auth-form .primary.big {
+  margin: auto -24px 0;
+  width: calc(100% + 48px);
+  border-radius: 0;
+  padding: 20px;
+  font-size: 19px;
+  background: var(--gold);
+  color: #222;
+}
+
+body.auth-mode .message.error { color: var(--red); }
+body.auth-mode .message.success { color: var(--green); }
+body.auth-mode #authMessage {
+  padding: 0 24px;
 }
