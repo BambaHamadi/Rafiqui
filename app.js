@@ -209,7 +209,7 @@ async function showHome() {
     createAdminPanel();
     enterAdminMode();
   } else {
-    $('homeView')?.classList.remove('admin-mode');
+    setUserHomeVisible(true);
     $('adminButton')?.remove();
     $('adminPanel')?.remove();
   }
@@ -278,17 +278,42 @@ function createAdminPanel() {
 
 /* وضع المدير: لوحة الإدارة بدل الواجهة الشخصية */
 
+const USER_HOME_PARTS = ['.balance-card', '.section-head', '.services', '.profile-panel'];
+
+// الإخفاء يتم بالكود مباشرة (لا يعتمد على ملف CSS) حتى لا يتأثر بالتخزين المؤقت
+function setUserHomeVisible(visible) {
+  USER_HOME_PARTS.forEach(selector => {
+    const el = document.querySelector('#homeView > ' + selector);
+    if (el) el.style.display = visible ? '' : 'none';
+  });
+}
+
 function enterAdminMode() {
-  $('homeView')?.classList.add('admin-mode');
-  $('adminButton')?.classList.add('hidden');
-  $('adminPanel')?.classList.remove('hidden');
+  setUserHomeVisible(false);
+
+  const button = $('adminButton');
+  if (button) button.style.display = 'none';
+
+  const panel = $('adminPanel');
+  if (panel) {
+    panel.classList.remove('hidden');
+    panel.style.display = '';
+  }
+
   loadAdminUsers(adminPage);
 }
 
 function exitAdminMode() {
-  $('homeView')?.classList.remove('admin-mode');
-  $('adminPanel')?.classList.add('hidden');
-  $('adminButton')?.classList.remove('hidden');
+  setUserHomeVisible(true);
+
+  const panel = $('adminPanel');
+  if (panel) panel.classList.add('hidden');
+
+  const button = $('adminButton');
+  if (button) {
+    button.style.display = '';
+    button.classList.remove('hidden');
+  }
 }
 
 /* فتح لوحة المدير */
@@ -918,6 +943,18 @@ const SERVICE_FIELDS = {
   ]
 };
 
+// ربط كل خدمة بدالة قاعدة البيانات: الحقل الذي يُرسل كهدف وحقل الملاحظة
+const SERVICE_API = {
+  'تحويل الأموال': { api: 'transfer', target: 'phone', note: 'note' },
+  'إيداع الأموال': { api: 'deposit', note: 'agent' },
+  'سحب الأموال': { api: 'withdraw', note: 'point' },
+  'تعبئة الرصيد': { api: 'topup', target: 'phone' },
+  'دفع الفواتير': { api: 'bill', target: 'bill' },
+  'الدفع للتجار': { api: 'merchant', target: 'merchant' },
+  'الدفع QR': { api: 'qr', target: 'code' },
+  'طلب الأموال': { api: 'request', target: 'phone' }
+};
+
 function showServiceView() {
   hideAllViews();
   $('serviceView')?.classList.remove('hidden');
@@ -984,8 +1021,13 @@ function openService(name) {
   submit.textContent = 'تنفيذ (تجريبي)';
   form.appendChild(submit);
 
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
+
+    if (!currentUser) {
+      message('يجب تسجيل الدخول أولاً.', true);
+      return;
+    }
 
     const error = validateService(fields, form);
     if (error) {
@@ -993,13 +1035,43 @@ function openService(name) {
       return;
     }
 
-    message('تم تنفيذ ' + name + ' تجريبياً. لم يتغير الرصيد.');
+    const spec = SERVICE_API[name];
+    const valueOf = id => (id ? (form.elements[id]?.value || '').trim() : '');
+
+    const noteField = spec.note ? fields.find(f => f.id === spec.note) : null;
+    const noteText = noteField && valueOf(noteField.id)
+      ? noteField.label + ': ' + valueOf(noteField.id)
+      : null;
+
+    submit.disabled = true;
+
+    const { data, error: rpcError } = await supabase.rpc('demo_service', {
+      p_service: spec.api,
+      p_amount: Number(valueOf('amount')),
+      p_target: spec.target ? valueOf(spec.target) : null,
+      p_note: noteText
+    });
+
+    submit.disabled = false;
+
+    if (rpcError) {
+      message('تعذر تنفيذ ' + name + ': ' + rpcError.message, true);
+      return;
+    }
+
     form.reset();
+    await loadBalance();
+
+    if (spec.api === 'request') {
+      message('تم إرسال طلب الأموال. الرصيد لم يتغير.');
+    } else {
+      message('تم تنفيذ ' + name + '. الرصيد الجديد: ' + fmt(data) + ' MRU');
+    }
   });
 
   const note = document.createElement('p');
   note.className = 'tiny muted';
-  note.textContent = 'نسخة تجريبية: لا يُحوَّل أي مبلغ ولا يتغير الرصيد.';
+  note.textContent = 'عملية تجريبية: تُحسب على رصيد تجريبي وتُسجَّل في سجل العمليات.';
 
   body.append(form, note);
   showServiceView();
