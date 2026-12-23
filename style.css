@@ -57,14 +57,88 @@ button {
   isolation: isolate;
 }
 
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #061326;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
 .splash-photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
-  object-position: center center;
+  object-position: center 35%;
+  opacity: 1;
+  transition: opacity .45s ease;
 }
+
+.splash-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    rgba(3,12,25,.05),
+    transparent 40%,
+    rgba(3,12,25,.65)
+  );
+  pointer-events: none;
+}
+
+.splash-brand {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: calc(5% + env(safe-area-inset-bottom));
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  text-shadow: 0 2px 12px #000;
+}
+
+.brand-logo {
+  display: block;
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.splash-brand strong {
+  font-size: 23px;
+  letter-spacing: 2px;
+}
+
+.splash-brand span {
+  color: #d9b66b;
+}
+
+.splash.fade-out {
+  opacity: 0;
+  transition: opacity .45s ease;
+  pointer-events: none;
+}
+
+.splash.hidden {
+  display: none !important;
+}
+
+
 
 .splash-shade {
   position: absolute;
