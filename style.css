@@ -421,3 +421,12 @@ button:focus-visible {
 }
 
 .notice.error { color: var(--err); }
+
+/* وضع المدير: تُخفى الواجهة الشخصية وتظهر لوحة الإدارة فقط */
+
+.admin-mode > .balance-card,
+.admin-mode > .section-head,
+.admin-mode > .services,
+.admin-mode > .profile-panel {
+  display: none !important;
+}
