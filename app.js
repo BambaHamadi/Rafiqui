@@ -1210,3 +1210,85 @@ Promise.race([
   Promise.all([runSplash(), startApp()]),
   wait(SPLASH_MAX_MS)
 ]).finally(hideSplash);
+
+/* RAFIQI BANK - شاشة البداية والانتقال */
+
+async function runSplash() {
+  const photo = $('splashPhoto');
+  const loading = $('loadingPhase');
+
+  // انتظار تحميل الصورة قبل بدء العرض
+  if (photo && !photo.complete) {
+    await Promise.race([
+      new Promise(resolve => {
+        photo.addEventListener('load', resolve, { once: true });
+        photo.addEventListener('error', resolve, { once: true });
+      }),
+      wait(2000)
+    ]);
+  }
+
+  // عرض صورة الترحيب
+  await wait(2500);
+
+  // إظهار شعار ومرحلة التحميل
+  if (loading) loading.hidden = false;
+
+  await wait(1800);
+}
+
+/* تشغيل التطبيق */
+
+async function startApp() {
+  $('app')?.classList.remove('hidden');
+
+  try {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session?.user) {
+      await showHome();
+    } else {
+      showAuth();
+      if (pending) showOtpStep();
+    }
+
+  } catch (error) {
+    console.error('Startup error:', error);
+    showAuth();
+    message('تعذر تشغيل الحساب: ' + error.message, true);
+  }
+}
+
+/* إغلاق شاشة البداية */
+
+async function hideSplash() {
+  const splash = $('splash');
+
+  if (!splash) return;
+
+  splash.classList.add('fade-out');
+
+  await wait(450);
+
+  splash.classList.add('hidden');
+}
+
+/* بدء RAFIQI BANK */
+
+async function initializeApp() {
+  try {
+    await Promise.race([
+      Promise.all([
+        runSplash(),
+        startApp()
+      ]),
+      wait(SPLASH_MAX_MS)
+    ]);
+  } finally {
+    await hideSplash();
+  }
+}
+
+initializeApp();
