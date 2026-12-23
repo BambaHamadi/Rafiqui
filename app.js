@@ -207,7 +207,9 @@ async function showHome() {
 
   if (isAdmin) {
     createAdminPanel();
+    enterAdminMode();
   } else {
+    $('homeView')?.classList.remove('admin-mode');
     $('adminButton')?.remove();
     $('adminPanel')?.remove();
   }
@@ -258,7 +260,7 @@ function createAdminPanel() {
     panel.innerHTML = `
       <h2>لوحة إدارة RAFIQI BANK</h2>
       <p class="muted">إدارة الأعضاء والمحافظ التجريبية</p>
-      <button id="adminBack" class="secondary">العودة للرئيسية</button>
+      <button id="adminBack" class="secondary">عرض محفظتي</button>
       <button id="refreshUsers" class="primary">تحديث القائمة</button>
       <div id="adminUsers" style="margin-top:15px"></div>
       <div id="adminPager" class="pager"></div>
@@ -266,15 +268,27 @@ function createAdminPanel() {
 
     $('homeView')?.appendChild(panel);
 
-    $('adminBack').addEventListener('click', () => {
-      panel.classList.add('hidden');
-      $('adminButton')?.classList.remove('hidden');
-    });
+    $('adminBack').addEventListener('click', exitAdminMode);
 
     $('refreshUsers').addEventListener('click', () =>
       loadAdminUsers(adminPage)
     );
   }
+}
+
+/* وضع المدير: لوحة الإدارة بدل الواجهة الشخصية */
+
+function enterAdminMode() {
+  $('homeView')?.classList.add('admin-mode');
+  $('adminButton')?.classList.add('hidden');
+  $('adminPanel')?.classList.remove('hidden');
+  loadAdminUsers(adminPage);
+}
+
+function exitAdminMode() {
+  $('homeView')?.classList.remove('admin-mode');
+  $('adminPanel')?.classList.add('hidden');
+  $('adminButton')?.classList.remove('hidden');
 }
 
 /* فتح لوحة المدير */
@@ -289,10 +303,8 @@ async function openAdmin() {
     return;
   }
 
-  $('adminButton')?.classList.add('hidden');
-  $('adminPanel')?.classList.remove('hidden');
-
-  await loadAdminUsers(0);
+  adminPage = 0;
+  enterAdminMode();
 }
 
 /* تحميل الأعضاء والأرصدة (صفحة بصفحة) */
@@ -599,21 +611,23 @@ async function updateUserStatus(userId) {
   await loadAdminUsers(adminPage);
 }
 
-/* تسجيل الدخول برقم الهاتف */
+/* تسجيل الدخول بالبريد الإلكتروني أو رقم الهاتف */
 
 $('loginForm')?.addEventListener('submit', async event => {
   event.preventDefault();
 
   const button = event.submitter;
-  const phone = $('loginPhone').value.trim();
+  const loginValue = $('loginPhone').value.trim();
   const password = $('loginPassword').value;
 
-  if (!phone || !password) {
-    message('أدخل رقم الهاتف وكلمة المرور.', true);
+  if (!loginValue || !password) {
+    message('أدخل البريد الإلكتروني أو رقم الهاتف وكلمة المرور.', true);
     return;
   }
 
-  if (!phone.startsWith('+')) {
+  const isEmail = loginValue.includes('@');
+
+  if (!isEmail && !loginValue.startsWith('+')) {
     message('أدخل رقم الهاتف بالصيغة الدولية، مثال: +222XXXXXXXX', true);
     return;
   }
@@ -621,10 +635,11 @@ $('loginForm')?.addEventListener('submit', async event => {
   if (button) button.disabled = true;
 
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      phone,
-      password
-    });
+    const credentials = isEmail
+      ? { email: loginValue, password }
+      : { phone: loginValue, password };
+
+    const { data, error } = await supabase.auth.signInWithPassword(credentials);
 
     if (error) throw error;
 
