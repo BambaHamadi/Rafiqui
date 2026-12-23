@@ -2,6 +2,15 @@ import { supabase } from './supabase.js';
 
 /* RAFIQI BANK */
 
+// تسجيل ملف الخدمة (شرط لظهور زر التثبيت في المتصفح)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(error => {
+      console.warn('Service worker:', error);
+    });
+  });
+}
+
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const fmt = n => Number(n || 0).toLocaleString('en-US');
