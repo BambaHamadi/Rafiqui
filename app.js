@@ -70,7 +70,7 @@ function message(text, error = false) {
 /* إظهار وإخفاء الصفحات */
 
 function hideAllViews() {
-  ['authView', 'homeView', 'supportView'].forEach(id => {
+  ['authView', 'homeView', 'supportView', 'serviceView'].forEach(id => {
     $(id)?.classList.add('hidden');
   });
 }
@@ -880,17 +880,178 @@ $('helpTop')?.addEventListener('click', () => {
   window.open('https://wa.me/22248436080', '_blank', 'noopener');
 });
 
-/* الخدمات التجريبية */
+/* الخدمات: شاشات تعمل بدون حفظ أي عملية أو تغيير للرصيد */
+
+const SERVICE_FIELDS = {
+  'تحويل الأموال': [
+    { id: 'phone', label: 'رقم هاتف المستلم', type: 'tel', placeholder: '+222XXXXXXXX' },
+    { id: 'amount', label: 'المبلغ (MRU)', kind: 'amount', placeholder: '0' },
+    { id: 'note', label: 'ملاحظة (اختياري)', optional: true }
+  ],
+  'إيداع الأموال': [
+    { id: 'amount', label: 'المبلغ (MRU)', kind: 'amount', placeholder: '0' },
+    { id: 'agent', label: 'رقم الوكيل أو الحساب البنكي' }
+  ],
+  'سحب الأموال': [
+    { id: 'amount', label: 'المبلغ (MRU)', kind: 'amount', placeholder: '0' },
+    { id: 'point', label: 'نقطة السحب' }
+  ],
+  'تعبئة الرصيد': [
+    { id: 'phone', label: 'رقم الهاتف المراد تعبئته', type: 'tel', placeholder: '+222XXXXXXXX' },
+    { id: 'amount', label: 'المبلغ (MRU)', kind: 'amount', placeholder: '0' }
+  ],
+  'دفع الفواتير': [
+    { id: 'bill', label: 'رقم الفاتورة' },
+    { id: 'amount', label: 'المبلغ (MRU)', kind: 'amount', placeholder: '0' }
+  ],
+  'الدفع للتجار': [
+    { id: 'merchant', label: 'رقم التاجر' },
+    { id: 'amount', label: 'المبلغ (MRU)', kind: 'amount', placeholder: '0' }
+  ],
+  'الدفع QR': [
+    { id: 'code', label: 'نص رمز QR' },
+    { id: 'amount', label: 'المبلغ (MRU)', kind: 'amount', placeholder: '0' }
+  ],
+  'طلب الأموال': [
+    { id: 'phone', label: 'رقم الهاتف المطلوب منه', type: 'tel', placeholder: '+222XXXXXXXX' },
+    { id: 'amount', label: 'المبلغ (MRU)', kind: 'amount', placeholder: '0' }
+  ]
+};
+
+function showServiceView() {
+  hideAllViews();
+  $('serviceView')?.classList.remove('hidden');
+}
+
+function validateService(fields, form) {
+  for (const field of fields) {
+    const value = form.elements[field.id].value.trim();
+
+    if (!value) {
+      if (field.optional) continue;
+      return 'يرجى إدخال: ' + field.label;
+    }
+
+    if (field.type === 'tel' && !value.startsWith('+')) {
+      return 'أدخل الرقم بالصيغة الدولية، مثال: +222XXXXXXXX';
+    }
+
+    if (field.kind === 'amount' && (!/^\d+$/.test(value) || Number(value) <= 0)) {
+      return 'أدخل مبلغاً صحيحاً أكبر من صفر (أرقام فقط).';
+    }
+  }
+
+  return '';
+}
+
+function openService(name) {
+  if (name === 'سجل العمليات') {
+    openHistory();
+    return;
+  }
+
+  const fields = SERVICE_FIELDS[name];
+  if (!fields) return;
+
+  $('serviceTitle').textContent = name;
+
+  const body = $('serviceBody');
+  body.replaceChildren();
+
+  const form = document.createElement('form');
+  form.className = 'form';
+
+  fields.forEach(field => {
+    const label = document.createElement('label');
+    label.textContent = field.label;
+
+    const input = document.createElement('input');
+    input.name = field.id;
+    input.type = field.type || 'text';
+    input.placeholder = field.placeholder || '';
+    input.required = !field.optional;
+
+    if (field.kind === 'amount') input.inputMode = 'numeric';
+    if (field.type === 'tel') input.inputMode = 'tel';
+
+    label.appendChild(input);
+    form.appendChild(label);
+  });
+
+  const submit = document.createElement('button');
+  submit.type = 'submit';
+  submit.className = 'primary';
+  submit.textContent = 'تنفيذ (تجريبي)';
+  form.appendChild(submit);
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+
+    const error = validateService(fields, form);
+    if (error) {
+      message(error, true);
+      return;
+    }
+
+    message('تم تنفيذ ' + name + ' تجريبياً. لم يتغير الرصيد.');
+    form.reset();
+  });
+
+  const note = document.createElement('p');
+  note.className = 'tiny muted';
+  note.textContent = 'نسخة تجريبية: لا يُحوَّل أي مبلغ ولا يتغير الرصيد.';
+
+  body.append(form, note);
+  showServiceView();
+}
+
+async function openHistory() {
+  $('serviceTitle').textContent = 'سجل العمليات';
+
+  const body = $('serviceBody');
+  body.replaceChildren();
+  showServiceView();
+
+  if (!currentUser) return;
+
+  body.textContent = 'جارٍ تحميل السجل...';
+
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('transaction_type,amount,description,status,created_at')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: false })
+    .limit(50);
+
+  body.replaceChildren();
+
+  if (error) {
+    body.textContent = 'تعذر تحميل السجل: ' + error.message;
+    return;
+  }
+
+  if (!data?.length) {
+    body.textContent = 'لا توجد عمليات مسجلة بعد.';
+    return;
+  }
+
+  data.forEach(item => {
+    const line = document.createElement('p');
+    line.textContent =
+      (item.description || item.transaction_type || 'عملية') +
+      ' — ' + fmt(item.amount) + ' MRU — ' +
+      new Date(item.created_at).toLocaleString('ar');
+    body.appendChild(line);
+  });
+}
 
 document.querySelectorAll('[data-service]').forEach(button => {
-  button.addEventListener('click', () => {
-    const service = button.dataset.service;
+  button.addEventListener('click', () => openService(button.dataset.service));
+});
 
-    message(
-      'خدمة ' + service +
-      ' ضمن النسخة التجريبية. لا يتم تنفيذ معاملات مالية حقيقية.'
-    );
-  });
+$('serviceBack')?.addEventListener('click', () => {
+  if (currentUser) showHomeView();
+  else showAuth();
 });
 
 /* شاشة البداية: 3 ثوانٍ للصورة ثم شاشة التحميل حتى 5.2 ثانية */
