@@ -1,14 +1,18 @@
+
 {
+  "id": "./",
   "name": "RAFIQI BANK",
   "short_name": "RAFIQI",
+  "description": "رفيقي بنك - محفظتك الرقمية التجريبية",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#071426",
-  "theme_color": "#071426",
-  "description": "محفظتك الرقمية التجريبية",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0066CC",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./icon-192.png",
