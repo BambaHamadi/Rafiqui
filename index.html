@@ -255,6 +255,23 @@
   </section>
 </main>
 
+<div id="receipt" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rcTitle">
+  <div class="sheet">
+    <h3 id="rcTitle"></h3>
+    <div class="ok-ring" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 12l4 4 9-9"/></svg>
+    </div>
+    <dl>
+      <div><dt>المستلم أو الجهة</dt><dd id="rcTarget"></dd></div>
+      <div><dt>المبلغ</dt><dd id="rcAmount"></dd></div>
+      <div><dt>رقم العملية</dt><dd id="rcRef"></dd></div>
+      <div><dt>التاريخ والوقت</dt><dd id="rcDate"></dd></div>
+      <div><dt>الرصيد الجديد</dt><dd id="rcBalance"></dd></div>
+    </dl>
+    <button id="rcDone" class="primary big" type="button">تم</button>
+  </div>
+</div>
+
 <div id="notice" class="notice" role="status"></div>
 
 <script type="module" src="./app.js?v=20"></script>
