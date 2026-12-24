@@ -1,10 +1,12 @@
-// RAFIQI BANK - Service Worker
-// يتيح تثبيت التطبيق على الشاشة الرئيسية، ويحفظ ملفات الواجهة لتعمل بسرعة.
-// الاستجابة من الشبكة أولاً، والنسخة المحفوظة عند انقطاع الإنترنت.
 
-const CACHE = 'rafiqi-v4';
+/* ======================================
+   RAFIQI BANK - PWA SERVICE WORKER
+   Version 6
+====================================== */
 
-const ASSETS = [
+const CACHE_NAME = 'rafiqi-bank-v6';
+
+const APP_FILES = [
   './',
   './index.html',
   './style.css',
@@ -12,41 +14,112 @@ const ASSETS = [
   './supabase.js',
   './manifest.webmanifest',
   './rafiqi-portrait.png',
+  './splash.jpg',
   './icon-192.png',
   './icon-512.png'
 ];
 
+/* تثبيت التطبيق وحفظ الملفات */
 self.addEventListener('install', event => {
-  // كل ملف يُحفظ على حدة، فإذا فشل ملف واحد لا تفشل بقية الملفات ولا يفشل التثبيت
   event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => Promise.allSettled(ASSETS.map(url => cache.add(url))))
-      .then(() => self.skipWaiting())
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+
+      await Promise.allSettled(
+        APP_FILES.map(async file => {
+          try {
+            const response = await fetch(file, {
+              cache: 'reload'
+            });
+
+            if (response.ok) {
+              await cache.put(file, response);
+            }
+          } catch (error) {
+            console.warn('تعذر حفظ الملف:', file);
+          }
+        })
+      );
+
+      await self.skipWaiting();
+    })()
   );
 });
 
+/* تفعيل النسخة الجديدة */
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+    (async () => {
+      const keys = await caches.keys();
+
+      await Promise.all(
+        keys
+          .filter(key =>
+            key.startsWith('rafiqi-bank-') &&
+            key !== CACHE_NAME
+          )
+          .map(key => caches.delete(key))
+      );
+
+      await self.clients.claim();
+    })()
   );
 });
 
+/* إدارة طلبات الملفات */
 self.addEventListener('fetch', event => {
   const request = event.request;
 
-  // نخزّن الطلبات الناجحة من موقعنا فقط، ولا نلمس طلبات Supabase أو الخطوط
   if (request.method !== 'GET') return;
-  if (new URL(request.url).origin !== self.location.origin) return;
+
+  const url = new URL(request.url);
+
+  // عدم التدخل في المواقع الخارجية
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(request)
-      .then(response => {
-        const copy = response.clone();
-        caches.open(CACHE).then(cache => cache.put(request, copy));
+    (async () => {
+      try {
+        const response = await fetch(request);
+
+        if (response.ok && response.type === 'basic') {
+          const cache = await caches.open(CACHE_NAME);
+
+          await cache.put(
+            request,
+            response.clone()
+          );
+        }
+
         return response;
-      })
-      .catch(() => caches.match(request))
+
+      } catch (error) {
+        // البحث عن نسخة محفوظة
+        const cached = await caches.match(request);
+
+        if (cached) {
+          return cached;
+        }
+
+        // عند فتح التطبيق دون إنترنت
+        if (request.mode === 'navigate') {
+          const offlinePage = await caches.match('./index.html');
+
+          if (offlinePage) {
+            return offlinePage;
+          }
+        }
+
+        return new Response(
+          'لا يوجد اتصال بالإنترنت. يرجى المحاولة لاحقاً.',
+          {
+            status: 503,
+            headers: {
+              'Content-Type': 'text/plain; charset=utf-8'
+            }
+          }
+        );
+      }
+    })()
   );
 });
