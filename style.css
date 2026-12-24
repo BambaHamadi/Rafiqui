@@ -33,8 +33,7 @@ body {
   min-height: 100vh;
 }
 
-button,
-input {
+button, input {
   font: inherit;
 }
 
@@ -46,9 +45,7 @@ button {
   display: none !important;
 }
 
-/* =========================
-   شاشة البداية
-========================= */
+/* شاشة البداية */
 
 .splash {
   position: fixed;
@@ -72,7 +69,6 @@ button {
   object-fit: cover;
   object-position: center 35%;
   opacity: 1;
-  transition: opacity .45s ease;
 }
 
 .splash-shade {
@@ -126,13 +122,11 @@ button {
   color: #fff;
 }
 
-.splash-brand span {
+.splash-brand > span {
   color: #b9e7ff;
   font-size: 19px;
   font-weight: 700;
 }
-
-/* مرحلة التحميل */
 
 #loadingPhase {
   position: absolute;
@@ -172,8 +166,6 @@ button {
   }
 }
 
-/* اختفاء شاشة البداية */
-
 .splash.fade-out {
   opacity: 0;
   visibility: hidden;
@@ -181,7 +173,8 @@ button {
   pointer-events: none;
 }
 
-.splash.hidden {
+.splash.hidden,
+#splash.hidden {
   display: none !important;
   opacity: 0 !important;
   visibility: hidden !important;
@@ -208,14 +201,13 @@ button {
   background: #159c59;
 }
 
-/* =========================
-   التطبيق الرئيسي
-========================= */
+/* التطبيق الرئيسي */
 
 .app {
+  width: 100%;
   max-width: 520px;
-  margin: auto;
-  padding: 22px 18px 105px;
+  margin: 0 auto;
+  padding: 22px 18px calc(105px + env(safe-area-inset-bottom));
   min-height: 100vh;
 }
 
@@ -228,10 +220,12 @@ button {
   gap: 12px;
   margin: 6px 0 24px;
   min-width: 0;
+  min-height: 64px;
 }
 
 .welcome-brand {
   min-width: 0;
+  flex: 1;
 }
 
 .topbar h1 {
@@ -240,6 +234,7 @@ button {
   margin: 2px 0;
   letter-spacing: 1px;
   color: #087bb8;
+  line-height: 1.35;
 }
 
 .topbar h1 b {
@@ -293,9 +288,7 @@ button {
   flex-shrink: 0;
 }
 
-/* =========================
-   البطاقات
-========================= */
+/* البطاقات */
 
 .panel {
   background: var(--panel);
@@ -312,9 +305,7 @@ button {
   color: var(--text);
 }
 
-/* =========================
-   تسجيل الدخول
-========================= */
+/* تسجيل الدخول */
 
 .auth-panel {
   margin-top: 12px;
@@ -444,9 +435,7 @@ button {
   color: #168b60;
 }
 
-/* =========================
-   بطاقة الرصيد
-========================= */
+/* بطاقة الرصيد */
 
 .balance-card {
   position: relative;
@@ -503,9 +492,7 @@ button {
   color: #d9f2ff;
 }
 
-/* =========================
-   الخدمات المصرفية
-========================= */
+/* الخدمات */
 
 .section-head {
   display: flex;
@@ -533,6 +520,7 @@ button {
 }
 
 .service {
+  min-width: 0;
   min-height: 110px;
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -571,9 +559,7 @@ button {
   text-align: center;
 }
 
-/* =========================
-   حسابي والصورة الشخصية
-========================= */
+/* الحساب الشخصي */
 
 .profile-panel {
   margin-top: 23px;
@@ -608,9 +594,7 @@ button {
   width: 100%;
 }
 
-/* =========================
-   القائمة السفلية
-========================= */
+/* القائمة السفلية */
 
 .bottom-nav {
   position: fixed;
@@ -647,9 +631,7 @@ button {
   color: var(--blue);
 }
 
-/* =========================
-   الدعم والخدمات
-========================= */
+/* الدعم والخدمات */
 
 .back {
   border: 0;
@@ -673,9 +655,7 @@ button {
   font-weight: 700;
 }
 
-/* =========================
-   الإشعارات
-========================= */
+/* الإشعارات */
 
 .notice {
   position: fixed;
@@ -703,14 +683,16 @@ button {
   transform: translateY(0);
 }
 
-/* =========================
-   الشاشات الصغيرة
-========================= */
+/* الهواتف الصغيرة */
 
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .app {
     padding-left: 12px;
     padding-right: 12px;
+  }
+
+  .topbar {
+    gap: 8px;
   }
 
   .topbar h1 {
@@ -741,9 +723,7 @@ button {
   .balance-card strong {
     font-size: 29px;
   }
-}
 
-@media (max-width: 380px) {
   .splash-brand {
     min-height: 260px;
   }
@@ -763,13 +743,6 @@ button {
 }
 
 /* ضمان إخفاء العناصر المخفية */
-
-#splash.hidden {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
 
 #app.hidden {
   display: none !important;
