@@ -368,10 +368,39 @@ $$('form[data-service]').forEach(form => {
       return;
     }
 
+    const target = phone || get('agent') || get('point') || get('bill') || '';
     form.reset();
-    toast(spec.done + '. الرصيد الجديد: ' + fmt(data) + ' أوقية');
-    showView('home');
+    showReceipt({
+      title: name === 'transfer' ? 'النقل ناجح!' : 'العملية ناجحة!',
+      target,
+      amount: amountText,
+      balance: data
+    });
   });
+});
+
+/* إيصال العملية: يعرض رقم العملية والتاريخ من قاعدة البيانات */
+async function showReceipt(info) {
+  const { data: last } = await supabase
+    .from('transactions')
+    .select('reference,created_at')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  $('rcTitle').textContent = info.title;
+  $('rcTarget').textContent = info.target || '—';
+  $('rcAmount').textContent = fmt(info.amount) + ' أوقية';
+  $('rcRef').textContent = last?.reference || '—';
+  $('rcDate').textContent = new Date(last?.created_at || Date.now()).toLocaleString('ar');
+  $('rcBalance').textContent = fmt(info.balance) + ' أوقية';
+  $('receipt').classList.remove('hidden');
+}
+
+$('rcDone').addEventListener('click', () => {
+  $('receipt').classList.add('hidden');
+  showView('home');
 });
 
 $$('[data-card-note]').forEach(btn => {
