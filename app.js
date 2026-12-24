@@ -319,6 +319,48 @@ function validAmount(text) {
   return /^\d+$/.test(text) && Number(text) > 0;
 }
 
+/* الخدمات التي تتطلب كلمة مرور الدخول قبل التنفيذ */
+const PASSWORD_SERVICES = ['transfer', 'bill'];
+
+/* كلمة المرور: تُطلب قبل التحويل أو دفع الفواتير، وتُتحقق من حساب المستخدم دون حفظها */
+function askPassword() {
+  return new Promise(resolve => {
+    const modal = $('pwdModal');
+    const input = $('pwdInput');
+    input.value = '';
+    modal.classList.remove('hidden');
+    setTimeout(() => input.focus(), 50);
+
+    const finish = value => {
+      modal.classList.add('hidden');
+      $('pwdOk').removeEventListener('click', onOk);
+      $('pwdCancel').removeEventListener('click', onCancel);
+      resolve(value);
+    };
+    const onOk = () => {
+      if (!input.value) {
+        toast('أدخل كلمة المرور.', true);
+        return;
+      }
+      finish(input.value);
+    };
+    const onCancel = () => finish(null);
+
+    $('pwdOk').addEventListener('click', onOk);
+    $('pwdCancel').addEventListener('click', onCancel);
+  });
+}
+
+async function verifyPassword(password) {
+  const phone = currentUser.phone || profile?.phone || '';
+  const credentials = currentUser.email
+    ? { email: currentUser.email, password }
+    : { phone, password };
+
+  const { data, error } = await supabase.auth.signInWithPassword(credentials);
+  return !error && data.user?.id === currentUser.id;
+}
+
 $$('form[data-service]').forEach(form => {
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -352,6 +394,20 @@ $$('form[data-service]').forEach(form => {
       : (spec.note ? get(spec.note) : '');
 
     const submit = form.querySelector('button[type="submit"]');
+    // التحويل وشحن الهاتف ودفع الفواتير تتطلب كلمة مرور الدخول، والإيداع والسحب لا تتطلبها
+    if (PASSWORD_SERVICES.includes(name)) {
+      const password = await askPassword();
+      if (!password) return;
+
+      submit.disabled = true;
+      const verified = await verifyPassword(password);
+      if (!verified) {
+        submit.disabled = false;
+        toast('كلمة المرور غير صحيحة.', true);
+        return;
+      }
+    }
+
     submit.disabled = true;
 
     const { data, error } = await supabase.rpc('demo_service', {
@@ -729,10 +785,8 @@ async function runSplash() {
   const photo = $('splashPhoto');
   photo.addEventListener('error', () => photo.classList.add('hidden'));
 
+  // الصورة تبقى واضحة طوال شاشة البداية، ثم يظهر مؤشر التحميل فوقها
   await wait(2600);
-  photo.style.opacity = '0';
-  await wait(700);
-  photo.classList.add('hidden');
   $('loadingPhase').hidden = false;
   await wait(1500);
 }
