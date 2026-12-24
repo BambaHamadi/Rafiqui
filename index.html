@@ -1,401 +1,262 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#087bb8">
-  <meta name="description" content="RAFIQI BANK - محفظتك الرقمية التجريبية">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e4fd0">
+  <meta name="description" content="RAFIQI BANK - رفيقي بنك، محفظتك الرقمية">
+  <title>RAFIQI BANK | رفيقي بنك</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="icon" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap">
-
-  <link rel="stylesheet" href="./style.css?v=12">
-
-  <title>RAFIQI BANK | رفيقي بنك</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="./style.css?v=20">
 </head>
-
 <body>
 
-  <!-- شاشة البداية -->
-  <div id="splash" class="splash">
-
-    <img
-      id="splashPhoto"
-      class="splash-photo"
-      src="./rafiqi-portrait.png"
-      alt=""
-    >
-
-    <div class="splash-shade"></div>
-
-    <div class="splash-brand">
-      <img
-        class="brand-logo"
-        src="./logo.png"
-        alt="شعار RAFIQI BANK"
-      >
-
-      <strong>RAFIQI BANK</strong>
-      <span>رفيقي بنك</span>
-
-      <div id="loadingPhase" hidden>
-        <i class="loader"></i>
-        <p>جاري تحميل التطبيق...</p>
-        <small>مرحباً بك في رفيقي بنك</small>
-      </div>
+<!-- شاشة البداية -->
+<div id="splash" class="splash">
+  <img id="splashPhoto" class="splash-photo" src="./rafiqi-portrait.png" alt="">
+  <div class="splash-shade"></div>
+  <div class="splash-brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6M4 9h16M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg>
     </div>
-
-    <div class="flag-stripes" aria-hidden="true">
-      <span class="stripe-red"></span>
-      <span class="stripe-green"></span>
-      <span class="stripe-red"></span>
-    </div>
-
+    <strong>RAFIQI BANK</strong>
+    <span>رفيقي بنك</span>
+    <p>معك في كل خطوة</p>
   </div>
+  <div id="loadingPhase" class="loading-phase" hidden>
+    <div class="loader"></div>
+    <small>جاري تحميل التطبيق...</small>
+  </div>
+</div>
 
-  <!-- التطبيق الرئيسي -->
-  <main id="app" class="app hidden">
+<main id="app" class="app hidden">
 
-    <!-- الرأس والترحيب -->
-    <header class="topbar">
-
-      <div class="welcome-brand">
-        <span class="eyebrow">مرحباً بك في</span>
-        <h1>RAFIQI <b>BANK</b></h1>
-        <p id="welcomeName" class="welcome-name">رفيقي بنك يرحب بك</p>
+  <!-- تسجيل الدخول والتسجيل -->
+  <section id="authView" class="auth-view hidden">
+    <div class="auth-top">
+      <div class="brand-mark brand-mark-dark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-6 9 6M4 9h16M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg>
       </div>
+      <h1>RAFIQI BANK</h1>
+      <p>رفيقي بنك</p>
+    </div>
 
-      <div class="topbar-actions">
+    <form id="loginForm" class="auth-form">
+      <label class="field">
+        <span>اسم المستخدم أو رقم الهاتف</span>
+        <input id="loginId" type="text" autocomplete="username" required placeholder="الاسم أو البريد أو +222XXXXXXXX">
+      </label>
+      <label class="field">
+        <span>الرقم السري</span>
+        <input id="loginPassword" type="password" autocomplete="current-password" required>
+      </label>
+      <button type="button" id="forgotPassword" class="link-btn">نسيت الرقم السري؟</button>
+      <button type="button" class="link-btn strong" data-tab="register">مستخدم جديد؟ سجل الآن!</button>
+      <button type="submit" class="primary big">تسجيل الدخول</button>
+    </form>
 
-        <img
-          class="topbar-profile-photo"
-          src="./rafiqi-portrait.png"
-          alt="الصورة الشخصية"
-        >
+    <form id="registerForm" class="auth-form hidden">
+      <label class="field"><span>رقم الهاتف</span>
+        <input id="regPhone" type="tel" inputmode="tel" required placeholder="+222XXXXXXXX"></label>
+      <label class="field"><span>الاسم الكامل</span>
+        <input id="fullName" type="text" autocomplete="name" required></label>
+      <label class="field"><span>رقم الهوية الوطنية</span>
+        <input id="nationalId" type="text" inputmode="numeric" autocomplete="off" required></label>
+      <label class="field"><span>البريد الإلكتروني</span>
+        <input id="regEmail" type="email" autocomplete="email" required></label>
+      <label class="field"><span>الرقم السري (6 أحرف على الأقل)</span>
+        <input id="regPassword" type="password" minlength="6" autocomplete="new-password" required></label>
+      <p class="tiny muted">نسخة تجريبية: لا تُدخل كلمات مرور أو أرقاماً وطنية حقيقية.</p>
+      <button type="submit" class="primary big">إرسال رمز SMS</button>
+      <button type="button" class="link-btn strong" data-tab="login">لدي حساب بالفعل؟ تسجيل الدخول</button>
+    </form>
 
-        <button
-          id="helpTop"
-          class="icon-btn"
-          type="button"
-          aria-label="المساعدة"
-        >؟</button>
+    <form id="otpForm" class="auth-form hidden">
+      <label class="field"><span>رمز التحقق المرسل إلى هاتفك</span>
+        <input id="otpCode" type="text" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required></label>
+      <button type="submit" class="primary big">تأكيد</button>
+      <button type="button" id="backToRegister" class="link-btn">تعديل البيانات</button>
+    </form>
 
-      </div>
+    <p id="authMessage" class="message" role="status"></p>
+  </section>
 
-    </header>
+  <!-- التطبيق بعد الدخول -->
+  <section id="shell" class="shell hidden">
 
-    <!-- تسجيل الدخول وإنشاء الحساب -->
-    <section id="authView" class="panel auth-panel">
+    <!-- الرئيسية -->
+    <div id="homeView" class="screen">
+      <header class="top">
+        <button class="icon-btn" id="notifBtn" aria-label="الإشعارات">
+          <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>
+        </button>
+        <div class="brand-small"><b>رفيقي بنك</b><small>RAFIQI BANK</small></div>
+        <button class="icon-btn" id="helpTop" aria-label="الدعم">
+          <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>
+        </button>
+      </header>
 
-      <!-- تسجيل الدخول -->
-      <form id="loginForm" class="form auth-form">
-
-        <div class="auth-logo">
-          <img src="./logo.png" alt="شعار RAFIQI BANK">
+      <div class="greet">
+        <img class="avatar" src="./rafiqi-portrait.png" alt="">
+        <div>
+          <small>مرحباً بك</small>
+          <b id="homeName">—</b>
         </div>
-
-        <label class="field">
-          <span>اسم المستخدم أو رقم الهاتف</span>
-          <input
-            id="loginPhone"
-            type="text"
-            placeholder="الاسم أو البريد أو +222XXXXXXXX"
-            autocomplete="username"
-            required
-          >
-        </label>
-
-        <label class="field">
-          <span>الرقم السري</span>
-          <input
-            id="loginPassword"
-            type="password"
-            autocomplete="current-password"
-            required
-          >
-        </label>
-
-        <button id="forgotPassword" class="link-btn" type="button">
-          نسيت الرقم السري؟
-        </button>
-
-        <button class="link-btn strong" type="button" data-tab="register">
-          مستخدم جديد؟ سجل الآن!
-        </button>
-
-        <button class="primary big" type="submit">
-          تسجيل الدخول
-        </button>
-
-      </form>
-
-      <!-- إنشاء حساب -->
-      <form id="registerForm" class="form auth-form hidden">
-
-        <div class="auth-logo">
-          <img src="./logo.png" alt="شعار RAFIQI BANK">
-        </div>
-
-        <h2>إنشاء حساب جديد</h2>
-        <p class="muted">أدخل بياناتك لإرسال رمز التحقق إلى هاتفك</p>
-
-        <label class="field">
-          <span>رقم الهاتف</span>
-          <input
-            id="regPhone"
-            type="tel"
-            placeholder="+222XXXXXXXX"
-            autocomplete="tel"
-            inputmode="tel"
-            required
-          >
-        </label>
-
-        <label class="field">
-          <span>الاسم الكامل</span>
-          <input
-            id="fullName"
-            type="text"
-            placeholder="الاسم كما في الوثائق"
-            autocomplete="name"
-            required
-          >
-        </label>
-
-        <label class="field">
-          <span>الرقم الوطني</span>
-          <input
-            id="nationalId"
-            type="text"
-            placeholder="أدخل الرقم الوطني"
-            autocomplete="off"
-            inputmode="numeric"
-            required
-          >
-        </label>
-
-        <label class="field">
-          <span>إنشاء كلمة مرور</span>
-          <input
-            id="regPassword"
-            type="password"
-            placeholder="6 أحرف على الأقل"
-            autocomplete="new-password"
-            minlength="6"
-            required
-          >
-        </label>
-
-        <label class="field">
-          <span>البريد الإلكتروني</span>
-          <input
-            id="regEmail"
-            type="email"
-            placeholder="name@example.com"
-            autocomplete="email"
-            required
-          >
-        </label>
-
-        <p class="tiny muted">
-          نسخة تجريبية: لا تُدخل كلمات مرور أو أرقاماً وطنية حقيقية.
-        </p>
-
-        <button class="primary big" type="submit">
-          إرسال رمز SMS
-        </button>
-
-        <button class="link-btn strong" type="button" data-tab="login">
-          لديك حساب؟ سجل الدخول
-        </button>
-
-      </form>
-
-      <!-- التحقق -->
-      <form id="otpForm" class="form auth-form hidden">
-
-        <div class="auth-logo">
-          <img src="./logo.png" alt="شعار RAFIQI BANK">
-        </div>
-
-        <h2>تأكيد رقم الهاتف</h2>
-        <p class="muted">أدخل رمز SMS المرسل إلى هاتفك</p>
-
-        <label class="field">
-          <span>رمز التحقق</span>
-          <input
-            id="otpCode"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            pattern="[0-9]{4,8}"
-            maxlength="8"
-            placeholder="رمز التحقق"
-            required
-          >
-        </label>
-
-        <button class="primary big" type="submit">
-          تأكيد وإنشاء الحساب
-        </button>
-
-        <button id="backToRegister" class="link-btn strong" type="button">
-          رجوع
-        </button>
-
-      </form>
-
-      <p id="authMessage" class="message" role="status"></p>
-
-    </section>
-
-    <!-- الصفحة الرئيسية -->
-    <section id="homeView" class="hidden">
-
-      <div class="balance-card">
-
-        <div class="balance-head">
-          <span>رصيد المحفظة التجريبي</span>
-          <span class="demo-tag">نسخة تجريبية</span>
-        </div>
-
-        <strong id="balance">— MRU</strong>
-
-        <div class="wallet-no">
-          محفظة RAFIQI BANK
-        </div>
-
       </div>
 
-      <div class="section-head">
-        <h2>الخدمات المصرفية</h2>
-        <span class="muted">اختر الخدمة</span>
+      <div class="balance">
+        <small>رصيد حسابك</small>
+        <div class="balance-amount"><span id="balance">0</span> <em>أوقية</em></div>
       </div>
 
-      <div class="services">
-
-        <button class="service" data-service="تحويل الأموال">
-          <i>⇄</i><span>تحويل الأموال</span>
-        </button>
-
-        <button class="service" data-service="إيداع الأموال">
-          <i>＋</i><span>إيداع الأموال</span>
-        </button>
-
-        <button class="service" data-service="سحب الأموال">
-          <i>↗</i><span>سحب الأموال</span>
-        </button>
-
-        <button class="service" data-service="تعبئة الرصيد">
-          <i>▣</i><span>تعبئة الرصيد</span>
-        </button>
-
-        <button class="service" data-service="دفع الفواتير">
-          <i>▤</i><span>دفع الفواتير</span>
-        </button>
-
-        <button class="service" data-service="الدفع للتجار">
-          <i>⌂</i><span>الدفع للتجار</span>
-        </button>
-
-        <button class="service" data-service="الدفع QR">
-          <i>▦</i><span>الدفع QR</span>
-        </button>
-
-        <button class="service" data-service="طلب الأموال">
-          <i>⇩</i><span>طلب الأموال</span>
-        </button>
-
-        <button class="service" data-service="سجل العمليات">
-          <i>◷</i><span>سجل العمليات</span>
-        </button>
-
+      <div class="actions">
+        <button class="action" data-go="transfer"><span class="ai"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg></span>تحويل الأموال</button>
+        <button class="action" data-go="deposit"><span class="ai"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg></span>إيداع</button>
+        <button class="action" data-go="withdraw"><span class="ai"><svg viewBox="0 0 24 24"><path d="M12 21V9m0 0l-5 5m5-5l5 5M4 3h16"/></svg></span>سحب</button>
+        <button class="action" data-go="cards"><span class="ai"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg></span>البطاقات</button>
+        <button class="action" data-go="bills"><span class="ai"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>دفع الفواتير</button>
+        <button class="action" data-go="history"><span class="ai"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/></svg></span>سجل العمليات</button>
       </div>
 
-      <!-- الحساب الشخصي -->
-      <div class="panel profile-panel">
+      <div class="row-head"><b>آخر العمليات</b><button class="link-btn" data-go="history">عرض الكل</button></div>
+      <div id="recentList" class="tx-list"></div>
+    </div>
 
-        <h2>حسابي</h2>
-
-        <p id="profileName">—</p>
-        <p id="profilePhone" class="muted"></p>
-
-        <button id="logoutBtn" class="secondary" type="button">
-          تسجيل الخروج
-        </button>
-
+    <!-- التحويل -->
+    <div id="transferView" class="screen hidden">
+      <header class="sub-top"><button class="icon-btn" data-back aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><h2>التحويلات</h2><span></span></header>
+      <div class="pad">
+        <div class="hero-slot"><img src="./rafiqi-portrait.png" alt=""></div>
+        <p class="hint">أرسل الأموال إلى أي حساب برقم هاتفه بكل سهولة وأمان</p>
+        <form class="form" data-service="transfer">
+          <label class="field"><span>رقم هاتف المستلم</span><input name="phone" type="tel" inputmode="tel" required placeholder="+222XXXXXXXX"></label>
+          <label class="field"><span>المبلغ</span><input name="amount" type="text" inputmode="numeric" required placeholder="0"><em class="unit">أوقية</em></label>
+          <label class="field"><span>ملاحظة (اختياري)</span><input name="note" type="text"></label>
+          <button type="submit" class="primary big">متابعة</button>
+        </form>
       </div>
+    </div>
 
-    </section>
+    <!-- الإيداع -->
+    <div id="depositView" class="screen hidden">
+      <header class="sub-top"><button class="icon-btn" data-back aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><h2>الإيداع</h2><span></span></header>
+      <div class="pad">
+        <div class="hero-slot"><img src="./rafiqi-portrait.png" alt=""></div>
+        <p class="hint">إضافة الأموال إلى حسابك بسهولة</p>
+        <form class="form" data-service="deposit">
+          <label class="field"><span>رقم الوكيل أو الحساب البنكي</span><input name="agent" type="text" required></label>
+          <label class="field"><span>المبلغ</span><input name="amount" type="text" inputmode="numeric" required placeholder="0"><em class="unit">أوقية</em></label>
+          <button type="submit" class="primary big">متابعة</button>
+        </form>
+      </div>
+    </div>
 
-    <!-- الدعم -->
-    <section id="supportView" class="panel hidden">
+    <!-- السحب -->
+    <div id="withdrawView" class="screen hidden">
+      <header class="sub-top"><button class="icon-btn" data-back aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><h2>السحب</h2><span></span></header>
+      <div class="pad">
+        <div class="hero-slot"><img src="./rafiqi-portrait.png" alt=""></div>
+        <p class="hint">اطلب سحب أموالك بسهولة</p>
+        <form class="form" data-service="withdraw">
+          <label class="field"><span>نقطة السحب</span><input name="point" type="text" required></label>
+          <label class="field"><span>المبلغ</span><input name="amount" type="text" inputmode="numeric" required placeholder="0"><em class="unit">أوقية</em></label>
+          <button type="submit" class="primary big">متابعة</button>
+        </form>
+      </div>
+    </div>
 
-      <button id="backHome" class="back" type="button">
-        ← العودة
-      </button>
+    <!-- البطاقات -->
+    <div id="cardsView" class="screen hidden">
+      <header class="sub-top"><button class="icon-btn" data-back aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><h2>البطاقات</h2><span></span></header>
+      <div class="pad">
+        <div class="bank-card">
+          <div class="chip"></div>
+          <div class="card-num">•••• •••• •••• 3456</div>
+          <div class="card-foot"><span>12/28</span><b>RAFIQI BANK</b></div>
+        </div>
+        <p class="hint">إدارة بطاقاتك البنكية</p>
+        <div class="menu-list">
+          <button class="menu-item" data-card-note>عرض تفاصيل البطاقة<span>›</span></button>
+          <button class="menu-item" data-card-note>تفعيل البطاقة<span>›</span></button>
+          <button class="menu-item" data-card-note>إيقاف البطاقة مؤقتاً<span>›</span></button>
+          <button class="menu-item" data-card-note>طلب بطاقة جديدة<span>›</span></button>
+        </div>
+      </div>
+    </div>
 
-      <h2>الشكاوى والاستفسارات</h2>
+    <!-- الفواتير -->
+    <div id="billsView" class="screen hidden">
+      <header class="sub-top"><button class="icon-btn" data-back aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><h2>دفع الفواتير</h2><span></span></header>
+      <div class="pad">
+        <p class="hint">ادفع جميع الفواتير بسهولة</p>
+        <form class="form" data-service="bill">
+          <div class="menu-list" id="billTypes">
+            <label class="menu-item"><input type="radio" name="billType" value="كهرباء" checked> فاتورة الكهرباء</label>
+            <label class="menu-item"><input type="radio" name="billType" value="ماء"> فاتورة الماء</label>
+            <label class="menu-item"><input type="radio" name="billType" value="هاتف"> فاتورة الهاتف</label>
+            <label class="menu-item"><input type="radio" name="billType" value="إنترنت"> فاتورة الإنترنت</label>
+          </div>
+          <label class="field"><span>رقم الفاتورة</span><input name="bill" type="text" required></label>
+          <label class="field"><span>المبلغ</span><input name="amount" type="text" inputmode="numeric" required placeholder="0"><em class="unit">أوقية</em></label>
+          <button type="submit" class="primary big">دفع الفاتورة</button>
+        </form>
+      </div>
+    </div>
 
-      <p class="muted">
-        يسعدنا مساعدتك. يمكنك التواصل معنا عبر واتساب.
-      </p>
+    <!-- السجل -->
+    <div id="historyView" class="screen hidden">
+      <header class="sub-top"><button class="icon-btn" data-back aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><h2>سجل العمليات</h2><span></span></header>
+      <div class="pills" id="historyFilters">
+        <button class="pill on" data-filter="all">الكل</button>
+        <button class="pill" data-filter="transfer">تحويلات</button>
+        <button class="pill" data-filter="withdrawal">سحوبات</button>
+        <button class="pill" data-filter="deposit">إيداعات</button>
+      </div>
+      <div class="pad"><div id="historyList" class="tx-list"></div></div>
+    </div>
 
-      <a
-        class="whatsapp"
-        href="https://wa.me/22248436080"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        تواصل معنا عبر واتساب
-        <b>+222 48 43 60 80</b>
-      </a>
+    <!-- الحساب -->
+    <div id="profileView" class="screen hidden">
+      <header class="sub-top"><span></span><h2>حسابي</h2><span></span></header>
+      <div class="pad">
+        <div class="greet">
+          <img class="avatar" src="./rafiqi-portrait.png" alt="">
+          <div><b id="profileName">—</b><small id="profilePhone"></small></div>
+        </div>
+        <div class="menu-list">
+          <button class="menu-item" data-go="history">سجل العمليات<span>›</span></button>
+          <button class="menu-item" id="adminOpen" hidden>لوحة الإدارة<span>›</span></button>
+          <button class="menu-item" id="supportBtn">الدعم عبر واتساب<span>›</span></button>
+        </div>
+        <button id="logoutBtn" class="secondary big">تسجيل الخروج</button>
+      </div>
+    </div>
 
-      <p class="tiny muted">
-        لا ترسل كلمة المرور أو رمز التحقق أو الرقم الوطني عبر واتساب.
-      </p>
+    <!-- الإدارة -->
+    <div id="adminView" class="screen hidden">
+      <header class="sub-top"><button class="icon-btn" data-back aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button><h2>لوحة الإدارة</h2><span></span></header>
+      <div class="pad">
+        <button id="refreshUsers" class="primary big">تحديث القائمة</button>
+        <div id="adminUsers" class="tx-list"></div>
+      </div>
+    </div>
 
-    </section>
-
-    <!-- شاشة الخدمة -->
-    <section id="serviceView" class="panel hidden">
-
-      <button id="serviceBack" class="back" type="button">
-        ← العودة
-      </button>
-
-      <h2 id="serviceTitle"></h2>
-
-      <div id="serviceBody"></div>
-
-    </section>
-
-    <!-- القائمة السفلية -->
-    <nav class="bottom-nav">
-
-      <button id="navHome" class="nav-active" type="button">
-        ⌂
-        <span>الرئيسية</span>
-      </button>
-
-      <button id="navSupport" type="button">
-        ♡
-        <span>الدعم</span>
-      </button>
-
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="on" data-go="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9h-6v-6H9v6H3z"/></svg>الرئيسية</button>
+      <button data-go="transfer"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>التحويلات</button>
+      <button data-go="cards"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>البطاقات</button>
+      <button data-go="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>حسابي</button>
     </nav>
+  </section>
+</main>
 
-  </main>
+<div id="notice" class="notice" role="status"></div>
 
-  <div id="notice" class="notice" role="status" aria-live="polite"></div>
-
-  <!-- تشغيل التطبيق -->
-  <script type="module" src="./app.js?v=15"></script>
-
+<script type="module" src="./app.js?v=20"></script>
 </body>
 </html>
