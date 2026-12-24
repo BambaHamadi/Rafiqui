@@ -747,3 +747,77 @@ button {
 #app.hidden {
   display: none !important;
 }
+
+/* ===== إصلاح صور RAFIQI BANK ===== */
+
+/* شاشة البداية */
+#splash {
+  position: relative;
+  overflow: hidden;
+}
+
+#splash .splash-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  z-index: 0;
+}
+
+#splash .splash-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+#splash .splash-brand {
+  position: relative;
+  z-index: 2;
+}
+
+/* شعار شاشة البداية */
+#splash .brand-logo {
+  display: block;
+  width: 85px;
+  height: 85px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+}
+
+/* شعار تسجيل الدخول */
+.auth-logo img {
+  display: block;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  margin: 0 auto 15px;
+}
+
+/* صورة المستخدم في أعلى التطبيق */
+.topbar-profile-photo {
+  display: block;
+  width: 68px;
+  height: 68px;
+  min-width: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 25%;
+  border: 3px solid #087bb8;
+  background: #fff;
+}
+
+/* منع اختفاء الصورة بسبب قيود الرأس */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* صور واضحة على الهواتف */
+img {
+  max-width: 100%;
+}
