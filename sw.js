@@ -2,7 +2,7 @@
 // يتيح تثبيت التطبيق على الشاشة الرئيسية، ويحفظ ملفات الواجهة لتعمل بسرعة.
 // الاستجابة من الشبكة أولاً، والنسخة المحفوظة عند انقطاع الإنترنت.
 
-const CACHE = 'rafiqi-v3';
+const CACHE = 'rafiqi-v4';
 
 const ASSETS = [
   './',
@@ -11,7 +11,7 @@ const ASSETS = [
   './app.js',
   './supabase.js',
   './manifest.webmanifest',
-  './logo.png',
+  './rafiqi-portrait.png',
   './icon-192.png',
   './icon-512.png'
 ];
