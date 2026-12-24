@@ -1,8 +1,9 @@
+
 import { supabase } from './supabase.js';
 
 /* RAFIQI BANK */
 
-// تسجيل ملف الخدمة (شرط لظهور زر التثبيت في المتصفح)
+// تسجيل ملف الخدمة
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(error => {
@@ -24,7 +25,7 @@ let isAdmin = false;
 let adminPage = 0;
 let noticeTimer = null;
 
-/* حالة التسجيل المعلّق (بين إرسال الرمز وتأكيده) */
+/* التسجيل المعلق */
 
 function loadPending() {
   try {
@@ -76,7 +77,7 @@ function message(text, error = false) {
   alert(text);
 }
 
-/* إظهار وإخفاء الصفحات */
+/* الصفحات */
 
 function hideAllViews() {
   document.body.classList.remove('auth-mode');
@@ -207,11 +208,20 @@ async function showHome() {
 
   isAdmin = await checkAdmin(currentUser.id);
 
-  $('profileName').textContent =
-    profile.full_name || 'مستخدم RAFIQI BANK';
+  const displayName = profile.full_name || 'مستخدم RAFIQI BANK';
 
-  $('profilePhone').textContent =
-    profile.phone || currentUser.email || '';
+  if ($('profileName')) {
+    $('profileName').textContent = displayName;
+  }
+
+  if ($('welcomeName')) {
+    $('welcomeName').textContent = 'مرحباً، ' + displayName;
+  }
+
+  if ($('profilePhone')) {
+    $('profilePhone').textContent =
+      profile.phone || currentUser.email || '';
+  }
 
   await loadBalance();
 
@@ -240,12 +250,14 @@ async function loadBalance() {
 
   if (error) {
     console.error('Wallet:', error.message);
-    $('balance').textContent = '— MRU';
+    if ($('balance')) $('balance').textContent = '— MRU';
     return;
   }
 
-  $('balance').textContent =
-    fmt(data?.balance) + ' ' + (data?.currency || 'MRU');
+  if ($('balance')) {
+    $('balance').textContent =
+      fmt(data?.balance) + ' ' + (data?.currency || 'MRU');
+  }
 }
 
 /* إنشاء لوحة المدير */
@@ -288,11 +300,15 @@ function createAdminPanel() {
   }
 }
 
-/* وضع المدير: لوحة الإدارة بدل الواجهة الشخصية */
+/* وضع المدير */
 
-const USER_HOME_PARTS = ['.balance-card', '.section-head', '.services', '.profile-panel'];
+const USER_HOME_PARTS = [
+  '.balance-card',
+  '.section-head',
+  '.services',
+  '.profile-panel'
+];
 
-// الإخفاء يتم بالكود مباشرة (لا يعتمد على ملف CSS) حتى لا يتأثر بالتخزين المؤقت
 function setUserHomeVisible(visible) {
   USER_HOME_PARTS.forEach(selector => {
     const el = document.querySelector('#homeView > ' + selector);
@@ -344,7 +360,7 @@ async function openAdmin() {
   enterAdminMode();
 }
 
-/* تحميل الأعضاء والأرصدة (صفحة بصفحة) */
+/* تحميل الأعضاء والأرصدة */
 
 async function loadAdminUsers(page = 0) {
   if (!isAdmin) return;
@@ -497,14 +513,13 @@ async function adjustMemberBalance(userId, operation) {
   const amountText = prompt(
     operation === 'credit'
       ? 'أدخل مبلغ الإضافة التجريبية بالـ MRU:'
-      : 'أدخل مبلغ الخصم التجريبي بالـ MRU:'
+      : 'أدخل مبلغ الخصم التجريبية بالـ MRU:'
   );
 
   if (amountText === null) return;
 
   const trimmed = amountText.trim();
 
-  // أعداد صحيحة فقط
   if (!/^\d+$/.test(trimmed) || Number(trimmed) <= 0) {
     message('أدخل مبلغاً صحيحاً أكبر من صفر (أرقام فقط).', true);
     return;
@@ -617,7 +632,6 @@ async function updateUserStatus(userId) {
     return;
   }
 
-  // نقرأ الحالة الحالية من قاعدة البيانات لتجنب قيمة قديمة
   const { data: current, error: readError } = await supabase
     .from('profiles')
     .select('status')
@@ -648,7 +662,7 @@ async function updateUserStatus(userId) {
   await loadAdminUsers(adminPage);
 }
 
-/* تسجيل الدخول بالبريد الإلكتروني أو رقم الهاتف */
+/* تسجيل الدخول */
 
 $('loginForm')?.addEventListener('submit', async event => {
   event.preventDefault();
@@ -675,7 +689,6 @@ $('loginForm')?.addEventListener('submit', async event => {
     } else if (isPhone) {
       credentials = { phone: loginValue, password };
     } else {
-      // اسم المستخدم: نحوّله إلى البريد المرتبط به ثم نسجّل الدخول به
       const { data: foundEmail, error: lookupError } = await supabase.rpc(
         'get_login_email',
         { p_username: loginValue }
@@ -687,7 +700,8 @@ $('loginForm')?.addEventListener('submit', async event => {
       credentials = { email: foundEmail, password };
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword(credentials);
+    const { data, error } =
+      await supabase.auth.signInWithPassword(credentials);
 
     if (error) throw error;
 
@@ -708,11 +722,15 @@ $('loginForm')?.addEventListener('submit', async event => {
   }
 });
 
-/* نسيت الرقم السري: يُحال إلى الدعم عبر واتساب */
+/* نسيت الرقم السري */
 
 $('forgotPassword')?.addEventListener('click', () => {
   const text = encodeURIComponent('نسيت الرقم السري لحسابي في RAFIQI BANK');
-  window.open('https://wa.me/22248436080?text=' + text, '_blank', 'noopener');
+  window.open(
+    'https://wa.me/22248436080?text=' + text,
+    '_blank',
+    'noopener'
+  );
 });
 
 /* تبويبات الدخول والتسجيل */
@@ -793,18 +811,20 @@ $('registerForm')?.addEventListener('submit', async event => {
     if (data.session) {
       await saveNewProfile(data.user, profile);
       clearPending();
+      pending = null;
       await showHome();
       message('تم إنشاء الحساب بنجاح.');
       return;
     }
 
-    // ننتظر رمز SMS، ونحفظ البيانات مؤقتاً حتى لا تضيع عند إعادة تحميل الصفحة
     savePending({ phone, profile });
+    pending = { phone, profile };
     showOtpStep();
     message('تم إرسال رمز SMS إلى هاتفك. أدخل الرمز لإكمال التسجيل.');
 
   } catch (error) {
     clearPending();
+    pending = null;
     message('تعذر إنشاء الحساب: ' + error.message, true);
   } finally {
     if (button) button.disabled = false;
@@ -935,7 +955,7 @@ $('helpTop')?.addEventListener('click', () => {
   window.open('https://wa.me/22248436080', '_blank', 'noopener');
 });
 
-/* الخدمات: شاشات تعمل بدون حفظ أي عملية أو تغيير للرصيد */
+/* حقول الخدمات */
 
 const SERVICE_FIELDS = {
   'تحويل الأموال': [
@@ -973,7 +993,8 @@ const SERVICE_FIELDS = {
   ]
 };
 
-// ربط كل خدمة بدالة قاعدة البيانات: الحقل الذي يُرسل كهدف وحقل الملاحظة
+/* ربط الخدمات بقاعدة البيانات */
+
 const SERVICE_API = {
   'تحويل الأموال': { api: 'transfer', target: 'phone', note: 'note' },
   'إيداع الأموال': { api: 'deposit', note: 'agent' },
@@ -1003,7 +1024,10 @@ function validateService(fields, form) {
       return 'أدخل الرقم بالصيغة الدولية، مثال: +222XXXXXXXX';
     }
 
-    if (field.kind === 'amount' && (!/^\d+$/.test(value) || Number(value) <= 0)) {
+    if (
+      field.kind === 'amount' &&
+      (!/^\d+$/.test(value) || Number(value) <= 0)
+    ) {
       return 'أدخل مبلغاً صحيحاً أكبر من صفر (أرقام فقط).';
     }
   }
@@ -1059,53 +1083,65 @@ function openService(name) {
       return;
     }
 
-    const error = validateService(fields, form);
-    if (error) {
-      message(error, true);
+    const validationError = validateService(fields, form);
+
+    if (validationError) {
+      message(validationError, true);
       return;
     }
 
     const spec = SERVICE_API[name];
-    const valueOf = id => (id ? (form.elements[id]?.value || '').trim() : '');
+    const valueOf = id =>
+      (id ? (form.elements[id]?.value || '').trim() : '');
 
-    const noteField = spec.note ? fields.find(f => f.id === spec.note) : null;
+    const noteField = spec.note
+      ? fields.find(f => f.id === spec.note)
+      : null;
+
     const noteText = noteField && valueOf(noteField.id)
       ? noteField.label + ': ' + valueOf(noteField.id)
       : null;
 
     submit.disabled = true;
 
-    const { data, error: rpcError } = await supabase.rpc('demo_service', {
-      p_service: spec.api,
-      p_amount: Number(valueOf('amount')),
-      p_target: spec.target ? valueOf(spec.target) : null,
-      p_note: noteText
-    });
+    try {
+      const { data, error: rpcError } = await supabase.rpc('demo_service', {
+        p_service: spec.api,
+        p_amount: Number(valueOf('amount')),
+        p_target: spec.target ? valueOf(spec.target) : null,
+        p_note: noteText
+      });
 
-    submit.disabled = false;
+      if (rpcError) throw rpcError;
 
-    if (rpcError) {
-      message('تعذر تنفيذ ' + name + ': ' + rpcError.message, true);
-      return;
-    }
+      form.reset();
+      await loadBalance();
 
-    form.reset();
-    await loadBalance();
-
-    if (spec.api === 'request') {
-      message('تم إرسال طلب الأموال. الرصيد لم يتغير.');
-    } else {
-      message('تم تنفيذ ' + name + '. الرصيد الجديد: ' + fmt(data) + ' MRU');
+      if (spec.api === 'request') {
+        message('تم إرسال طلب الأموال. الرصيد لم يتغير.');
+      } else {
+        message(
+          'تم تنفيذ ' + name +
+          '. الرصيد الجديد: ' + fmt(data) + ' MRU'
+        );
+      }
+    } catch (error) {
+      message('تعذر تنفيذ ' + name + ': ' + error.message, true);
+    } finally {
+      submit.disabled = false;
     }
   });
 
   const note = document.createElement('p');
   note.className = 'tiny muted';
-  note.textContent = 'عملية تجريبية: تُحسب على رصيد تجريبي وتُسجَّل في سجل العمليات.';
+  note.textContent =
+    'عملية تجريبية: تُحسب على رصيد تجريبي وتُسجَّل في سجل العمليات.';
 
   body.append(form, note);
   showServiceView();
 }
+
+/* سجل العمليات */
 
 async function openHistory() {
   $('serviceTitle').textContent = 'سجل العمليات';
@@ -1139,16 +1175,20 @@ async function openHistory() {
 
   data.forEach(item => {
     const line = document.createElement('p');
+
     line.textContent =
       (item.description || item.transaction_type || 'عملية') +
       ' — ' + fmt(item.amount) + ' MRU — ' +
       new Date(item.created_at).toLocaleString('ar');
+
     body.appendChild(line);
   });
 }
 
 document.querySelectorAll('[data-service]').forEach(button => {
-  button.addEventListener('click', () => openService(button.dataset.service));
+  button.addEventListener('click', () =>
+    openService(button.dataset.service)
+  );
 });
 
 $('serviceBack')?.addEventListener('click', () => {
@@ -1156,25 +1196,35 @@ $('serviceBack')?.addEventListener('click', () => {
   else showAuth();
 });
 
-/* شاشة البداية: 3 ثوانٍ للصورة ثم شاشة التحميل حتى 5.2 ثانية */
+/* شاشة البداية - نسخة واحدة فقط */
 
-function runSplash() {
+async function runSplash() {
   const photo = $('splashPhoto');
   const loading = $('loadingPhase');
 
-  // إذا فشلت الصورة نُخفيها ونُبقي اسم البنك فقط
-  photo?.addEventListener('error', () => photo.classList.add('hidden'));
+  if (photo) {
+    photo.addEventListener(
+      'error',
+      () => photo.classList.add('hidden'),
+      { once: true }
+    );
 
-  return wait(3000)
-    .then(() => {
-      if (photo) photo.style.opacity = '0';
-      return wait(700);
-    })
-    .then(() => {
-      if (photo) photo.classList.add('hidden');
-      if (loading) loading.hidden = false;
-      return wait(1500);
-    });
+    if (!photo.complete) {
+      await Promise.race([
+        new Promise(resolve => {
+          photo.addEventListener('load', resolve, { once: true });
+          photo.addEventListener('error', resolve, { once: true });
+        }),
+        wait(2000)
+      ]);
+    }
+  }
+
+  await wait(2500);
+
+  if (loading) loading.hidden = false;
+
+  await wait(1800);
 }
 
 /* تشغيل التطبيق واستعادة الجلسة */
@@ -1193,67 +1243,6 @@ async function startApp() {
       showAuth();
       if (pending) showOtpStep();
     }
-
-  } catch (error) {
-    console.error('Startup error:', error);
-    showAuth();
-    message('تعذر تشغيل الحساب: ' + error.message, true);
-  }
-}
-
-function hideSplash() {
-  $('splash')?.classList.add('hidden');
-}
-
-// ينتظر انتهاء شاشة البداية وتشغيل التطبيق معاً، مع حد أقصى للأمان
-Promise.race([
-  Promise.all([runSplash(), startApp()]),
-  wait(SPLASH_MAX_MS)
-]).finally(hideSplash);
-
-/* RAFIQI BANK - شاشة البداية والانتقال */
-
-async function runSplash() {
-  const photo = $('splashPhoto');
-  const loading = $('loadingPhase');
-
-  // انتظار تحميل الصورة قبل بدء العرض
-  if (photo && !photo.complete) {
-    await Promise.race([
-      new Promise(resolve => {
-        photo.addEventListener('load', resolve, { once: true });
-        photo.addEventListener('error', resolve, { once: true });
-      }),
-      wait(2000)
-    ]);
-  }
-
-  // عرض صورة الترحيب
-  await wait(2500);
-
-  // إظهار شعار ومرحلة التحميل
-  if (loading) loading.hidden = false;
-
-  await wait(1800);
-}
-
-/* تشغيل التطبيق */
-
-async function startApp() {
-  $('app')?.classList.remove('hidden');
-
-  try {
-    const { data, error } = await supabase.auth.getSession();
-
-    if (error) throw error;
-
-    if (data.session?.user) {
-      await showHome();
-    } else {
-      showAuth();
-      if (pending) showOtpStep();
-    }
-
   } catch (error) {
     console.error('Startup error:', error);
     showAuth();
@@ -1269,13 +1258,11 @@ async function hideSplash() {
   if (!splash) return;
 
   splash.classList.add('fade-out');
-
   await wait(450);
-
   splash.classList.add('hidden');
 }
 
-/* بدء RAFIQI BANK */
+/* بدء التطبيق مرة واحدة */
 
 async function initializeApp() {
   try {
