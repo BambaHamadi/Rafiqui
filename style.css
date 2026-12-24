@@ -821,3 +821,58 @@ button {
 img {
   max-width: 100%;
 }
+
+/* إصلاح نهائي لشاشة البداية */
+#splash {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  z-index: 99999 !important;
+  overflow: hidden !important;
+}
+
+#splash.hidden {
+  display: none !important;
+}
+
+#splash .splash-photo {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 25% !important;
+  z-index: 0 !important;
+}
+
+#splash .splash-shade {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+}
+
+#splash .splash-brand {
+  position: absolute !important;
+  z-index: 2 !important;
+}
+
+#app {
+  position: relative;
+  min-height: 100vh;
+}
+
+#app.hidden {
+  display: none !important;
+}
+
+/* صورة الترحيب */
+.topbar-profile-photo {
+  width: 82px !important;
+  height: 82px !important;
+  min-width: 82px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  object-position: center 25% !important;
+}
