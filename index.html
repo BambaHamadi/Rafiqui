@@ -1,20 +1,23 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#006233">
+  <meta name="theme-color" content="#087bb8">
   <meta name="description" content="RAFIQI BANK - محفظتك الرقمية التجريبية">
 
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon-192.png" type="image/png">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=10">
 
-  <title>RAFIQI BANK</title>
+  <link rel="stylesheet" href="./style.css?v=11">
+
+  <title>RAFIQI BANK | رفيقي بنك</title>
 </head>
 
 <body>
@@ -32,7 +35,12 @@
     <div class="splash-shade"></div>
 
     <div class="splash-brand">
-      <img class="brand-logo" src="logo.png" alt="شعار RAFIQI BANK">
+      <img
+        class="brand-logo"
+        src="./logo.png"
+        alt="شعار RAFIQI BANK"
+      >
+
       <strong>RAFIQI BANK</strong>
       <span>رفيقي بنك</span>
 
@@ -54,12 +62,32 @@
   <!-- التطبيق الرئيسي -->
   <main id="app" class="app hidden">
 
+    <!-- الرأس والترحيب -->
     <header class="topbar">
-      <div>
+
+      <div class="welcome-brand">
         <span class="eyebrow">مرحباً بك في</span>
         <h1>RAFIQI <b>BANK</b></h1>
+        <p id="welcomeName" class="welcome-name">رفيقي بنك يرحب بك</p>
       </div>
-      <button id="helpTop" class="icon-btn" aria-label="المساعدة">؟</button>
+
+      <div class="topbar-actions">
+
+        <img
+          class="topbar-profile-photo"
+          src="./rafiqi-portrait.png"
+          alt="الصورة الشخصية"
+        >
+
+        <button
+          id="helpTop"
+          class="icon-btn"
+          type="button"
+          aria-label="المساعدة"
+        >؟</button>
+
+      </div>
+
     </header>
 
     <!-- تسجيل الدخول وإنشاء الحساب -->
@@ -69,7 +97,7 @@
       <form id="loginForm" class="form auth-form">
 
         <div class="auth-logo">
-          <img src="logo.png" alt="شعار RAFIQI BANK">
+          <img src="./logo.png" alt="شعار RAFIQI BANK">
         </div>
 
         <label class="field">
@@ -93,11 +121,17 @@
           >
         </label>
 
-        <button id="forgotPassword" class="link-btn" type="button">نسيت الرقم السري؟</button>
+        <button id="forgotPassword" class="link-btn" type="button">
+          نسيت الرقم السري؟
+        </button>
 
-        <button class="link-btn strong" type="button" data-tab="register">مستخدم جديد؟ سجل الآن!</button>
+        <button class="link-btn strong" type="button" data-tab="register">
+          مستخدم جديد؟ سجل الآن!
+        </button>
 
-        <button class="primary big" type="submit">تسجيل الدخول</button>
+        <button class="primary big" type="submit">
+          تسجيل الدخول
+        </button>
 
       </form>
 
@@ -105,7 +139,7 @@
       <form id="registerForm" class="form auth-form hidden">
 
         <div class="auth-logo">
-          <img src="logo.png" alt="شعار RAFIQI BANK">
+          <img src="./logo.png" alt="شعار RAFIQI BANK">
         </div>
 
         <h2>إنشاء حساب جديد</h2>
@@ -173,9 +207,13 @@
           نسخة تجريبية: لا تُدخل كلمات مرور أو أرقاماً وطنية حقيقية.
         </p>
 
-        <button class="primary big" type="submit">إرسال رمز SMS</button>
+        <button class="primary big" type="submit">
+          إرسال رمز SMS
+        </button>
 
-        <button class="link-btn strong" type="button" data-tab="login">لديك حساب؟ سجل الدخول</button>
+        <button class="link-btn strong" type="button" data-tab="login">
+          لديك حساب؟ سجل الدخول
+        </button>
 
       </form>
 
@@ -183,7 +221,7 @@
       <form id="otpForm" class="form auth-form hidden">
 
         <div class="auth-logo">
-          <img src="logo.png" alt="شعار RAFIQI BANK">
+          <img src="./logo.png" alt="شعار RAFIQI BANK">
         </div>
 
         <h2>تأكيد رقم الهاتف</h2>
@@ -202,9 +240,13 @@
           >
         </label>
 
-        <button class="primary big" type="submit">تأكيد وإنشاء الحساب</button>
+        <button class="primary big" type="submit">
+          تأكيد وإنشاء الحساب
+        </button>
 
-        <button id="backToRegister" class="link-btn strong" type="button">رجوع</button>
+        <button id="backToRegister" class="link-btn strong" type="button">
+          رجوع
+        </button>
 
       </form>
 
@@ -275,6 +317,7 @@
 
       </div>
 
+      <!-- الحساب الشخصي -->
       <div class="panel profile-panel">
 
         <h2>حسابي</h2>
@@ -282,7 +325,7 @@
         <p id="profileName">—</p>
         <p id="profilePhone" class="muted"></p>
 
-        <button id="logoutBtn" class="secondary">
+        <button id="logoutBtn" class="secondary" type="button">
           تسجيل الخروج
         </button>
 
@@ -293,7 +336,7 @@
     <!-- الدعم -->
     <section id="supportView" class="panel hidden">
 
-      <button id="backHome" class="back">
+      <button id="backHome" class="back" type="button">
         ← العودة
       </button>
 
@@ -307,7 +350,7 @@
         class="whatsapp"
         href="https://wa.me/22248436080"
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
       >
         تواصل معنا عبر واتساب
         <b>+222 48 43 60 80</b>
@@ -322,7 +365,7 @@
     <!-- شاشة الخدمة -->
     <section id="serviceView" class="panel hidden">
 
-      <button id="serviceBack" class="back">
+      <button id="serviceBack" class="back" type="button">
         ← العودة
       </button>
 
@@ -335,12 +378,12 @@
     <!-- القائمة السفلية -->
     <nav class="bottom-nav">
 
-      <button id="navHome" class="nav-active">
+      <button id="navHome" class="nav-active" type="button">
         ⌂
         <span>الرئيسية</span>
       </button>
 
-      <button id="navSupport">
+      <button id="navSupport" type="button">
         ♡
         <span>الدعم</span>
       </button>
@@ -352,7 +395,7 @@
   <div id="notice" class="notice" role="status" aria-live="polite"></div>
 
   <!-- تشغيل التطبيق -->
-  <script type="module" src="./app.js?v=14"></script>
+  <script type="module" src="./app.js?v=15"></script>
 
 </body>
 </html>
