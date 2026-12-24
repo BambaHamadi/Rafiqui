@@ -1,0 +1,23 @@
+{
+  "name": "primary",
+  "version": "1.0.0",
+  "description": "RAFIQI BANK - نسخة تجريبية PWA",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BambaHamadi/Rafiqui.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/BambaHamadi/Rafiqui/issues"
+  },
+  "homepage": "https://github.com/BambaHamadi/Rafiqui#readme",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
